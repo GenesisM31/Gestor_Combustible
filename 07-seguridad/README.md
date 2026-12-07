@@ -16,3 +16,6 @@ de auditoría de Oracle.
 
 Los scripts de creación de políticas deben ejecutarse una sola vez.
 No guardar contraseñas ni archivos `.env` en el repositorio.
+
+- `06_matriz_seguridad.md`: matriz de usuarios, roles, privilegios,
+  permisos por tabla y verificaciones de seguridad.
