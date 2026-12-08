@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Gestor de Combustible</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #17365d;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 25px;
+        }
+
+        main {
+            padding: 30px;
+        }
+
+        .indicadores {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .tarjeta h3 {
+            margin: 0 0 15px;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .valor {
+            font-size: 30px;
+            font-weight: bold;
+            color: #17365d;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            color: #17365d;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 18px;
+            }
+        /* Distribución de combustible */
+        .distribucion {
+            margin-top: 30px;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .distribucion h2 {
+            margin-top: 0;
+            color: #17365d;
+        }
+
+        .fila-combustible {
+            margin-bottom: 22px;
+        }
+
+        .datos-combustible {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .nombre-combustible {
+            font-weight: bold;
+        }
+
+        .detalle-combustible {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .barra-fondo {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .barra-progreso {
+            height: 100%;
+            background: #3984c6;
+            border-radius: 10px;
+        }
+
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Gestor de Combustible</h1>
+        <p>Panel general de control</p>
+    </header>
+
+    <main>
+        <h2>Resumen general</h2>
+
+        <section class="indicadores">
+
+            <article class="tarjeta">
+                <h3>Total de cargas registradas</h3>
+                <div class="valor"
+                     th:text="${resumen['TOTAL_CARGAS']}">
+                    0
+                </div>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Total de litros cargados</h3>
+                <div class="valor"
+                     th:text="${#numbers.formatDecimal(resumen['TOTAL_LITROS'], 1, 2)}">
+                    0.00
+                </div>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Monto total registrado</h3>
+                <div class="valor"
+                     th:text="${#numbers.formatDecimal(resumen['MONTO_TOTAL'], 1, 2)}">
+                    0.00
+                </div>
+            </article>
+
+        </section>
+        <!-- Distribución por tipo de combustible -->
+        <section class="distribucion">
+
+            <h2>Distribución por tipo de combustible</h2>
+
+            <div th:each="combustible : ${combustibles}"
+                 class="fila-combustible">
+
+                <div class="datos-combustible">
+
+                    <span class="nombre-combustible"
+                          th:text="${combustible['TIPO_COMBUSTIBLE']}">
+                        Diésel
+                    </span>
+
+                    <span class="detalle-combustible">
+                        <span th:text="${combustible['TOTAL_CARGAS']}">0</span>
+                        cargas ·
+                        <span th:text="${#numbers.formatDecimal(combustible['TOTAL_LITROS'], 1, 2)}">0.00</span>
+                        litros
+                    </span>
+
+                </div>
+
+                <div class="barra-fondo">
+                    <div class="barra-progreso"
+                         th:style="'width:' + (${resumen['TOTAL_LITROS'] > 0} ? (${combustible['TOTAL_LITROS']} * 100.0 / ${resumen['TOTAL_LITROS']}) : 0) + '%'">
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <a th:href="@{/}" class="volver">
+            ← Volver al inicio
+        </a>
+    </main>
+
+</body>
+</html>
