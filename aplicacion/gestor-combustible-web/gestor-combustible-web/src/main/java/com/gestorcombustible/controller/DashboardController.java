@@ -1,19 +1,12 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-package com.gestorcombustible.controller;
 
-/**
- *
- * @author ASUS CREATOR
- */
+package com.gestorcombustible.controller;
 
 import com.gestorcombustible.service.DashboardService;
 import java.util.Map;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 public class DashboardController {
@@ -24,18 +17,33 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    // Muestra el dashboard con los datos de Oracle
+    // Muestra el dashboard y aplica el filtro por departamento
     @GetMapping("/dashboard")
-    public String mostrarDashboard(Model model) {
+    public String mostrarDashboard(
+            @RequestParam(required = false) String departamento,
+            Model model) {
 
+        // Obtener indicadores del departamento seleccionado
         Map<String, Object> resumen =
-                dashboardService.obtenerResumen();
+                dashboardService.obtenerResumen(departamento);
 
+        // Enviar información a la página
         model.addAttribute("resumen", resumen);
+
+        // Obtener distribución por combustible
         model.addAttribute(
-    "combustibles",
-    dashboardService.obtenerCargasPorCombustible()
-     );
+                "combustibles",
+                dashboardService.obtenerCargasPorCombustible(departamento)
+        );
+
+        // Obtener departamentos disponibles
+        model.addAttribute(
+                "departamentos",
+                dashboardService.obtenerDepartamentos()
+        );
+
+        // Mantener seleccionado el departamento
+        model.addAttribute("departamentoSeleccionado", departamento);
 
         return "dashboard";
     }

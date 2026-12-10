@@ -2,6 +2,7 @@
 package com.gestorcombustible.service;
 
 import com.gestorcombustible.repository.DashboardRepository;
+import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
@@ -14,13 +15,20 @@ public class DashboardService {
         this.dashboardRepository = dashboardRepository;
     }
 
-    // Obtiene los indicadores generales del dashboard
-    public Map<String, Object> obtenerResumen() {
-        return dashboardRepository.obtenerResumen();
-    }
-    // Obtiene la distribución de cargas por combustible
-    public java.util.List<Map<String, Object>> obtenerCargasPorCombustible() {
-        return dashboardRepository.obtenerCargasPorCombustible();
+    // Obtiene los departamentos disponibles
+    public List<String> obtenerDepartamentos() {
+        return dashboardRepository.obtenerDepartamentos();
     }
 
+    // Obtiene los indicadores según el departamento seleccionado
+    public Map<String, Object> obtenerResumen(String departamento) {
+        return dashboardRepository.obtenerResumen(departamento);
+    }
+
+    // Obtiene las cargas por combustible según el departamento
+    public List<Map<String, Object>> obtenerCargasPorCombustible(
+            String departamento) {
+
+        return dashboardRepository.obtenerCargasPorCombustible(departamento);
+    }
 }

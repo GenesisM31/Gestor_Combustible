@@ -69,7 +69,23 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-	</dependencies>
+
+    <!-- Aquí se mantienen todas tus dependencias actuales -->
+
+    <!-- Librería para generar y validar contraseñas BCrypt -->
+    <dependency>
+        <groupId>org.springframework.security</groupId>
+        <artifactId>spring-security-crypto</artifactId>
+    </dependency>
+    
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+
+
+</dependencies>
+      
 
 	<build>
 		<plugins>

@@ -33,6 +33,45 @@
             padding: 30px;
         }
 
+        /* Filtro por departamento */
+        .filtros {
+            background: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .filtros label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #17365d;
+        }
+
+        .filtros select {
+            padding: 10px;
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        .filtros button {
+            padding: 10px 20px;
+            margin-left: 8px;
+            background: #17365d;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filtros button:hover {
+            background: #245184;
+        }
+
         .indicadores {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -58,17 +97,6 @@
             color: #17365d;
         }
 
-        .volver {
-            display: inline-block;
-            margin-top: 25px;
-            color: #17365d;
-            text-decoration: none;
-        }
-
-        @media (max-width: 600px) {
-            main {
-                padding: 18px;
-            }
         /* Distribución de combustible */
         .distribucion {
             margin-top: 30px;
@@ -117,6 +145,21 @@
             border-radius: 10px;
         }
 
+        .volver {
+            display: inline-block;
+            margin-top: 25px;
+            color: #17365d;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                padding: 18px;
+            }
+
+            .filtros button {
+                margin: 10px 0 0;
+            }
         }
     </style>
 </head>
@@ -129,8 +172,41 @@
     </header>
 
     <main>
+
         <h2>Resumen general</h2>
 
+        <!-- Filtro por departamento -->
+        <section class="filtros">
+
+            <form th:action="@{/dashboard}" method="get">
+
+                <label for="departamento">
+                    Filtrar información por departamento:
+                </label>
+
+                <select id="departamento" name="departamento">
+
+                    <option value=""
+                            th:selected="${departamentoSeleccionado == null or departamentoSeleccionado == ''}">
+                        Todos los departamentos
+                    </option>
+
+                    <option th:each="dep : ${departamentos}"
+                            th:value="${dep}"
+                            th:text="${dep}"
+                            th:selected="${dep == departamentoSeleccionado}">
+                        Departamento
+                    </option>
+
+                </select>
+
+                <button type="submit">Filtrar</button>
+
+            </form>
+
+        </section>
+
+        <!-- Indicadores generales -->
         <section class="indicadores">
 
             <article class="tarjeta">
@@ -158,6 +234,7 @@
             </article>
 
         </section>
+
         <!-- Distribución por tipo de combustible -->
         <section class="distribucion">
 
@@ -174,28 +251,35 @@
                     </span>
 
                     <span class="detalle-combustible">
+
                         <span th:text="${combustible['TOTAL_CARGAS']}">0</span>
                         cargas ·
-                        <span th:text="${#numbers.formatDecimal(combustible['TOTAL_LITROS'], 1, 2)}">0.00</span>
+
+                        <span th:text="${#numbers.formatDecimal(combustible['TOTAL_LITROS'], 1, 2)}">
+                            0.00
+                        </span>
                         litros
+
                     </span>
 
                 </div>
 
                 <div class="barra-fondo">
+
                     <div class="barra-progreso"
-                         th:style="'width:' + (${resumen['TOTAL_LITROS'] > 0} ? (${combustible['TOTAL_LITROS']} * 100.0 / ${resumen['TOTAL_LITROS']}) : 0) + '%'">
+                         th:style="|width: ${resumen['TOTAL_LITROS'] > 0 ? (combustible['TOTAL_LITROS'] * 100.0 / resumen['TOTAL_LITROS']) : 0}%;|">
                     </div>
+
                 </div>
 
             </div>
 
         </section>
 
-
         <a th:href="@{/}" class="volver">
             ← Volver al inicio
         </a>
+
     </main>
 
 </body>
