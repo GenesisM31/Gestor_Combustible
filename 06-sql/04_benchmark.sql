@@ -48,13 +48,13 @@ BEGIN
 END;
 /
 
-PROMPT --- Plan de C1 (consumo de un vehiculo) ---
+PROMPT Plan de C1 (consumo de un vehiculo)
 EXPLAIN PLAN FOR
 SELECT SUM(t.litros_cargados) FROM Transaccion_carga t JOIN Conductor_Vehiculo cv ON cv.id_asignacion = t.id_asignacion
  WHERE cv.id_vehiculo = 1100 AND t.fecha >= SYSTIMESTAMP - INTERVAL '60' DAY;
 SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY(NULL, NULL, 'BASIC +COST'));
 
-PROMPT --- Plan de C2 (ventas de una estacion) ---
+PROMPT Plan de C2 (ventas de una estacion)
 EXPLAIN PLAN FOR
 SELECT SUM(t.litros_cargados) FROM Transaccion_carga t
  WHERE t.id_estacion = 5 AND t.fecha BETWEEN SYSTIMESTAMP - INTERVAL '30' DAY AND SYSTIMESTAMP;
