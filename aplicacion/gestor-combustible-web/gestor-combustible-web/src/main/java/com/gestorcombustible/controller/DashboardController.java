@@ -17,33 +17,41 @@ public class DashboardController {
         this.dashboardService = dashboardService;
     }
 
-    // Muestra el dashboard y aplica el filtro por departamento
+    // Mostrar dashboard y aplicar filtro por departamento
     @GetMapping("/dashboard")
     public String mostrarDashboard(
             @RequestParam(required = false) String departamento,
             Model model) {
 
-        // Obtener indicadores del departamento seleccionado
+        // Indicadores generales
         Map<String, Object> resumen =
                 dashboardService.obtenerResumen(departamento);
 
-        // Enviar información a la página
         model.addAttribute("resumen", resumen);
 
-        // Obtener distribución por combustible
+        // Consumo por departamento: ejecutar una sola vez
+        var datos =
+                dashboardService.obtenerConsumoPorDepartamento();
+
+        model.addAttribute("consumoDepartamentos", datos);
+
+        // Distribución por combustible
         model.addAttribute(
                 "combustibles",
                 dashboardService.obtenerCargasPorCombustible(departamento)
         );
 
-        // Obtener departamentos disponibles
+        // Departamentos disponibles
         model.addAttribute(
                 "departamentos",
                 dashboardService.obtenerDepartamentos()
         );
 
-        // Mantener seleccionado el departamento
-        model.addAttribute("departamentoSeleccionado", departamento);
+        // Mantener departamento seleccionado
+        model.addAttribute(
+                "departamentoSeleccionado",
+                departamento
+        );
 
         return "dashboard";
     }

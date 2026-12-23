@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Usuarios | Gestor de Combustible</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #f8fafc;
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            color: #f8fafc;
+            font-size: 20px;
+        }
+
+        .formulario {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .campo label {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border-radius: 7px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #22c55e;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 10px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .btn-guardar {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-cancelar {
+            background: #475569;
+            color: white;
+        }
+
+        .btn-editar {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-estado {
+            background: #475569;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            color: #94a3b8;
+            background: #0f172a;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .estado-activo {
+            color: #4ade80;
+            font-weight: bold;
+        }
+
+        .estado-inactivo {
+            color: #f87171;
+            font-weight: bold;
+        }
+
+        .mensaje {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .boton-volver {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+        }
+
+        .boton-volver:hover {
+            color: #4ade80;
+        }
+
+        @media (max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .formulario {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <a href="javascript:history.back()" class="boton-volver">
+        ← Volver
+    </a>
+
+    <h1>Control de Usuarios</h1>
+
+    <p class="subtitulo">
+        Administración de cuentas, roles y accesos al sistema.
+    </p>
+
+    <div th:if="${mensaje}" class="mensaje"
+         th:text="${mensaje}"></div>
+
+    <div th:if="${error}" class="mensaje error"
+         th:text="${error}"></div>
+
+    <!-- FORMULARIO -->
+    <div class="panel">
+
+        <h2 id="tituloFormulario">Registrar nuevo usuario</h2>
+
+        <form id="formUsuario"
+              th:action="@{/usuarios/registrar}"
+              method="post">
+
+            <input type="hidden"
+                   id="idUsuario"
+                   name="idUsuario">
+
+            <div class="formulario">
+
+                <div class="campo">
+                    <label>Nombre de usuario</label>
+
+                    <input type="text"
+                           id="username"
+                           name="username"
+                           maxlength="50"
+                           required>
+                </div>
+
+                <div class="campo">
+                    <label>Nombre completo</label>
+
+                    <input type="text"
+                           id="nombreCompleto"
+                           name="nombreCompleto"
+                           maxlength="100"
+                           required>
+                </div>
+
+                <div class="campo">
+                    <label>Rol del usuario</label>
+
+                    <select id="rol"
+                            name="rol"
+                            required
+                            onchange="controlarEstacion()">
+
+                        <option value="">Seleccione un rol</option>
+                        <option value="ADMINISTRADOR">Administrador</option>
+                        <option value="OPERADOR">Operador</option>
+                        <option value="AUDITOR">Auditor</option>
+                        <option value="SOLO_LECTURA">Solo lectura</option>
+
+                    </select>
+                </div>
+
+                <!-- ESTACIÓN: SOLO PARA OPERADORES -->
+                <div class="campo"
+                     id="campoEstacion"
+                     style="display: none;">
+
+                    <label for="idEstacion">
+                        Estación asignada
+                    </label>
+
+                    <select id="idEstacion"
+                            name="idEstacion"
+                            disabled>
+
+                        <option value="">
+                            Seleccione una estación
+                        </option>
+
+                        <option th:each="e : ${estaciones}"
+                                th:value="${e.idEstacion}"
+                                th:text="${e.nombre + ' - ' + e.localidad}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="campo">
+
+                    <label id="etiquetaPassword">
+                        Contraseña
+                    </label>
+
+                    <input type="password"
+                           id="password"
+                           name="password"
+                           minlength="8"
+                           autocomplete="new-password"
+                           placeholder="Mínimo 8 caracteres">
+
+                </div>
+
+            </div>
+
+            <div class="acciones">
+
+                <button type="submit"
+                        class="btn-guardar"
+                        id="btnGuardar">
+                    Registrar usuario
+                </button>
+
+                <button type="button"
+                        class="btn-cancelar"
+                        onclick="limpiarFormulario()">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- LISTADO -->
+    <div class="panel">
+
+        <h2>Usuarios registrados</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Nombre completo</th>
+                        <th>Rol</th>
+                        <th>Estación (ID)</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="u : ${usuarios}">
+
+                        <td th:text="${u.idUsuario}"></td>
+
+                        <td th:text="${u.username}"></td>
+
+                        <td th:text="${u.nombreCompleto}"></td>
+
+                        <td th:text="${u.rol}"></td>
+
+                        <td th:text="${u.idEstacion != null
+                                ? u.idEstacion : 'Sin estación'}">
+                        </td>
+
+                        <td>
+
+                            <span th:if="${u.estado == 'ACTIVO'}"
+                                  class="estado-activo">
+                                ACTIVO
+                            </span>
+
+                            <span th:unless="${u.estado == 'ACTIVO'}"
+                                  class="estado-inactivo"
+                                  th:text="${u.estado}">
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <button type="button"
+                                    class="btn-editar"
+                                    th:attr="
+                                    data-id=${u.idUsuario},
+                                    data-username=${u.username},
+                                    data-nombre=${u.nombreCompleto},
+                                    data-rol=${u.rol},
+                                    data-id-estacion=${u.idEstacion}"
+                                    onclick="editarUsuario(this)">
+
+                                Editar
+
+                            </button>
+
+                            <form th:action="@{/usuarios/estado/{id}(id=${u.idUsuario})}"
+                                  method="post"
+                                  style="display:inline">
+
+                                <input type="hidden"
+                                       name="estado"
+                                       th:value="${u.estado == 'ACTIVO'
+                                       ? 'INACTIVO' : 'ACTIVO'}">
+
+                                <button type="submit"
+                                        class="btn-estado"
+                                        th:text="${u.estado == 'ACTIVO'
+                                        ? 'Desactivar' : 'Activar'}">
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(usuarios)}">
+
+                        <td colspan="7">
+                            No existen usuarios registrados.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Mostrar u ocultar el selector según el rol.
+    function controlarEstacion() {
+
+        const rol = document.getElementById("rol").value;
+        const campoEstacion =
+                document.getElementById("campoEstacion");
+        const idEstacion =
+                document.getElementById("idEstacion");
+
+        if (rol === "OPERADOR") {
+
+            campoEstacion.style.display = "flex";
+            idEstacion.disabled = false;
+            idEstacion.required = true;
+
+        } else {
+
+            campoEstacion.style.display = "none";
+            idEstacion.required = false;
+            idEstacion.value = "";
+            idEstacion.disabled = true;
+
+        }
+    }
+
+    // Cargar datos del usuario seleccionado.
+    function editarUsuario(boton) {
+
+        const id = boton.dataset.id;
+        const username = boton.dataset.username;
+        const nombre = boton.dataset.nombre;
+        const rol = boton.dataset.rol;
+        const idEstacion = boton.dataset.idEstacion;
+
+        document.getElementById("idUsuario").value = id;
+        document.getElementById("username").value = username;
+        document.getElementById("nombreCompleto").value = nombre;
+        document.getElementById("rol").value = rol;
+
+        // Mostrar estación si el usuario es operador.
+        controlarEstacion();
+
+        if (rol === "OPERADOR" && idEstacion) {
+            document.getElementById("idEstacion").value =
+                    idEstacion;
+        }
+
+        document.getElementById("username").readOnly = true;
+
+        document.getElementById("password").value = "";
+        document.getElementById("password").required = false;
+
+        document.getElementById("password").placeholder =
+                "Dejar vacío para conservar la contraseña";
+
+        document.getElementById("etiquetaPassword").textContent =
+                "Nueva contraseña (opcional)";
+
+        document.getElementById("tituloFormulario").textContent =
+                "Editar usuario";
+
+        document.getElementById("btnGuardar").textContent =
+                "Guardar cambios";
+
+        document.getElementById("formUsuario").action =
+                "/usuarios/actualizar";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    // Limpiar formulario y volver al registro.
+    function limpiarFormulario() {
+
+        document.getElementById("formUsuario").reset();
+
+        document.getElementById("idUsuario").value = "";
+
+        document.getElementById("username").readOnly = false;
+
+        document.getElementById("password").required = true;
+
+        document.getElementById("password").placeholder =
+                "Mínimo 8 caracteres";
+
+        document.getElementById("etiquetaPassword").textContent =
+                "Contraseña";
+
+        document.getElementById("tituloFormulario").textContent =
+                "Registrar nuevo usuario";
+
+        document.getElementById("btnGuardar").textContent =
+                "Registrar usuario";
+
+        document.getElementById("formUsuario").action =
+                "/usuarios/registrar";
+
+        controlarEstacion();
+    }
+
+    // Estado inicial del selector.
+    document.addEventListener("DOMContentLoaded", function () {
+        controlarEstacion();
+    });
+
+</script>
+
+</body>
+</html>

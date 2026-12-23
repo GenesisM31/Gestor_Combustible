@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle de carga</title>
+    <style>
+        body { background:#0f172a; color:#f1f5f9; font-family:"Segoe UI",Arial,sans-serif; }
+        .contenedor { max-width:850px; margin:30px auto; padding:0 18px; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:14px; padding:25px; }
+        .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+        .dato { padding:13px; background:#111827; border-radius:8px; }
+        .dato small { display:block; color:#94a3b8; margin-bottom:7px; }
+        .dato strong { overflow-wrap:anywhere; }
+        .btn { display:inline-block; margin-top:20px; padding:11px 17px; border-radius:7px; background:#475569; color:white; text-decoration:none; }
+        @media(max-width:600px) { .grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div th:replace="~{layout :: menuPrincipal}"></div>
+
+<main class="contenedor">
+    <section class="panel">
+        <h1>Detalle de la carga</h1>
+        <p style="color:#94a3b8;">Transacción #<span th:text="${carga.idTransaccion}"></span></p>
+
+        <div class="grid">
+            <div class="dato"><small>Fecha</small><strong th:text="${#temporals.format(carga.fecha,'dd/MM/yyyy HH:mm')}"></strong></div>
+            <div class="dato"><small>Estado</small><strong th:text="${carga.estadoValidacion}"></strong></div>
+            <div class="dato"><small>Conductor</small><strong th:text="${carga.conductor}"></strong></div>
+            <div class="dato"><small>Vehículo</small><strong th:text="${carga.placa}"></strong></div>
+            <div class="dato"><small>Estación</small><strong th:text="${carga.estacion}"></strong></div>
+            <div class="dato"><small>Combustible</small><strong th:text="${carga.combustible}"></strong></div>
+            <div class="dato"><small>Litros cargados</small><strong th:text="${carga.litrosCargados}"></strong></div>
+            <div class="dato"><small>Monto total</small><strong th:text="${carga.montoTotal != null ? carga.montoTotal : 'No especificado'}"></strong></div>
+            <div class="dato" style="grid-column:1/-1;">
+                <small>Observación</small>
+                <strong th:text="${carga.observacion != null ? carga.observacion : 'Sin observaciones'}"></strong>
+            </div>
+        </div>
+
+        <a th:href="@{/cargas}" class="btn">Volver a cargas</a>
+    </section>
+</main>
+</body>
+</html>

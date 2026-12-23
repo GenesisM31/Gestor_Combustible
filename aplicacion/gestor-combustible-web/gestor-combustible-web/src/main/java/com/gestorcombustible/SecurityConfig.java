@@ -34,36 +34,42 @@ public class SecurityConfig {
     }
 
     // Configuración de acceso
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            DaoAuthenticationProvider authenticationProvider)
-            throws Exception {
+    
+@Bean
+public SecurityFilterChain securityFilterChain(
+        HttpSecurity http,
+        DaoAuthenticationProvider authenticationProvider)
+        throws Exception {
 
-        http
-            .authenticationProvider(authenticationProvider)
+    http
+        .authenticationProvider(authenticationProvider)
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/",
-                    "/prueba-oracle",
-                    "/css/**",
-                    "/js/**",
-                    "/images/**"
-                ).permitAll()
-                .anyRequest().authenticated()
-            )
+        .authorizeHttpRequests(auth -> auth
+            .requestMatchers(
+                "/",
+                "/prueba-oracle",
+                "/css/**",
+                "/js/**",
+                "/images/**"
+            ).permitAll()
 
-            .formLogin(form -> form
-                .defaultSuccessUrl("/dashboard", true)
-                .permitAll()
-            )
+            .requestMatchers("/usuarios/**")
+            .hasRole("ADMINISTRADOR")
 
-            .logout(logout -> logout
-                .logoutSuccessUrl("/login?logout")
-                .permitAll()
-            );
+            .anyRequest().authenticated()
+        )
 
-        return http.build();
-    }
+        .formLogin(form -> form
+            .defaultSuccessUrl("/dashboard", true)
+            .permitAll()
+        )
+
+        .logout(logout -> logout
+            .logoutSuccessUrl("/login?logout")
+            .permitAll()
+        );
+
+    return http.build();
+}
+
 }

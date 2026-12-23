@@ -31,4 +31,9 @@ public class DashboardService {
 
         return dashboardRepository.obtenerCargasPorCombustible(departamento);
     }
+    // Obtiene el consumo total de combustible por departamento
+public List<Map<String, Object>> obtenerConsumoPorDepartamento() {
+
+    return dashboardRepository.obtenerConsumoPorDepartamento();
+}
 }

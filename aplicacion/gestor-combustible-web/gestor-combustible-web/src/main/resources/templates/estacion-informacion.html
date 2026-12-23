@@ -1,0 +1,845 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Información de estación | Gestor de Combustible</title>
+
+    <style>
+        :root {
+            --fondo: #111827;
+            --panel: #222b3d;
+            --panel2: #1e293b;
+            --borde: #374151;
+            --texto: #f1f5f9;
+            --secundario: #94a3b8;
+            --verde: #159765;
+            --verde-claro: #79d68c;
+            --azul: #7da8ef;
+            --rojo: #e77c7c;
+            --amarillo: #e6b96e;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .info-page {
+            min-height: calc(100vh - 78px);
+            background: var(--fondo);
+            padding: 30px;
+            color: var(--texto);
+        }
+
+        .container {
+            max-width: 1550px;
+            margin: auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin: 0 0 7px;
+            color: white;
+        }
+
+        .subtitulo {
+            color: var(--secundario);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 11px 17px;
+            border-radius: 9px;
+            border: 1px solid #475569;
+            color: white;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 650;
+            cursor: pointer;
+            background: #29364b;
+            transition: .2s;
+        }
+
+        .btn:hover { background: #37465e; }
+
+        .btn-verde {
+            background: #278b5b;
+            border-color: #48aa78;
+        }
+
+        .btn-verde:hover { background: #319f6a; }
+
+        .estacion-card {
+            background: linear-gradient(120deg, #202b3e, #192436);
+            border: 1px solid #475569;
+            border-radius: 14px;
+            padding: 23px;
+            margin-bottom: 24px;
+        }
+
+        .estacion-grid {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr 1fr .8fr;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .estacion-nombre {
+            font-size: 21px;
+            font-weight: 750;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .dato-label {
+            font-size: 12px;
+            color: var(--secundario);
+            margin-bottom: 7px;
+        }
+
+        .dato-valor {
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .codigo { color: var(--azul); }
+
+        .estado {
+            display: inline-block;
+            padding: 7px 13px;
+            border-radius: 20px;
+            background: #174b36;
+            color: #91e6ad;
+            font-size: 12px;
+            font-weight: 750;
+        }
+
+        .seccion-titulo {
+            margin: 27px 0 15px;
+        }
+
+        .seccion-titulo h2 {
+            color: white;
+            font-size: 19px;
+            margin: 0 0 6px;
+        }
+
+        .seccion-titulo p {
+            color: var(--secundario);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            padding: 21px;
+        }
+
+        .inventario-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .combustible-card {
+            background: linear-gradient(145deg, #263348, #202b3d);
+            border: 1px solid #475569;
+            border-radius: 13px;
+            padding: 20px;
+            transition: .2s;
+        }
+
+        .combustible-card:hover {
+            transform: translateY(-2px);
+            border-color: #718096;
+        }
+
+        .combustible-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 23px;
+            gap: 10px;
+        }
+
+        .combustible-header h3 {
+            font-size: 15px;
+            margin: 0;
+            color: white;
+        }
+
+        .icono {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            background: #34445f;
+            font-size: 21px;
+        }
+
+        .saldo-label {
+            color: var(--secundario);
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .saldo {
+            color: var(--verde-claro);
+            font-size: 29px;
+            font-weight: 800;
+        }
+
+        .unidad {
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .fecha {
+            border-top: 1px solid var(--borde);
+            margin-top: 17px;
+            padding-top: 13px;
+            font-size: 11px;
+            color: var(--secundario);
+        }
+
+        .sin-datos {
+            text-align: center;
+            padding: 28px;
+            border: 1px dashed #64748b;
+            border-radius: 12px;
+            color: var(--secundario);
+            background: var(--panel);
+        }
+
+        .resumen-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .resumen-item {
+            background: #1c2739;
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 17px;
+        }
+
+        .resumen-item .etiqueta {
+            color: var(--secundario);
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .resumen-item .valor {
+            font-size: 23px;
+            font-weight: 750;
+            color: white;
+        }
+
+        .valor-recibido { color: var(--verde-claro) !important; }
+        .valor-vendido { color: var(--rojo) !important; }
+        .valor-variacion { color: var(--azul) !important; }
+
+        .historial-panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            overflow: hidden;
+            margin-top: 24px;
+        }
+
+        .historial-header {
+            padding: 21px;
+            background: var(--panel2);
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .historial-header h2 {
+            margin: 0 0 6px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .historial-header p {
+            margin: 0;
+            color: var(--secundario);
+            font-size: 12px;
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr auto auto;
+            gap: 12px;
+            margin-top: 18px;
+            align-items: end;
+        }
+
+        .campo label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            min-height: 41px;
+            padding: 9px 11px;
+            background: #151d2d;
+            color: white;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            border-color: var(--verde);
+        }
+
+        .tabla-scroll { overflow-x: auto; }
+
+        .tabla {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .tabla thead { background: #1b2536; }
+
+        .tabla th {
+            padding: 14px 13px;
+            color: #aab8ca;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--borde);
+        }
+
+        .tabla td {
+            padding: 13px;
+            color: #d6deea;
+            font-size: 12px;
+            border-bottom: 1px solid #354052;
+            white-space: nowrap;
+        }
+
+        .tabla tbody tr:hover { background: #2b374b; }
+
+        .tabla tbody tr:nth-child(even) { background: #202b3d; }
+
+        .tabla tbody tr:nth-child(even):hover { background: #2b374b; }
+
+        .nombre-combustible {
+            font-weight: 700;
+            color: white !important;
+        }
+
+        .saldo-tabla {
+            color: var(--verde-claro) !important;
+            font-weight: 750;
+        }
+
+        .historial-vacio {
+            text-align: center;
+            padding: 30px !important;
+            color: var(--secundario) !important;
+        }
+
+        .pie-tabla {
+            padding: 15px 20px;
+            color: var(--secundario);
+            background: #1c2637;
+            border-top: 1px solid var(--borde);
+            font-size: 12px;
+        }
+
+        @media(max-width: 1100px) {
+            .estacion-grid { grid-template-columns: repeat(2, 1fr); }
+            .filtros { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media(max-width: 750px) {
+            .info-page { padding: 18px 12px; }
+            .inventario-grid { grid-template-columns: repeat(2, 1fr); }
+            .resumen-grid { grid-template-columns: 1fr; }
+        }
+
+        @media(max-width: 520px) {
+            .inventario-grid,
+            .estacion-grid,
+            .filtros { grid-template-columns: 1fr; }
+
+            .encabezado .btn { width: 100%; }
+            h1 { font-size: 23px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{layout :: menuPrincipal}"></div>
+
+<main class="info-page">
+<div class="container">
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <div>
+            <h1>Información de estación</h1>
+            <p class="subtitulo">
+                Consulta las existencias, movimientos e historial de inventario.
+            </p>
+        </div>
+
+        <a th:href="@{/estaciones}" class="btn">
+            ← Volver a estaciones
+        </a>
+    </header>
+
+    <!-- INFORMACIÓN DE LA ESTACIÓN -->
+    <section class="estacion-card">
+        <div class="estacion-grid">
+
+            <div>
+                <div class="estacion-nombre"
+                     th:text="${estacion.nombre}">
+                    Nombre de estación
+                </div>
+                <div class="dato-label">Código ANH</div>
+                <div class="dato-valor codigo"
+                     th:text="${estacion.codigoAnh}">
+                    ANH-CBBA-000
+                </div>
+            </div>
+
+            <div>
+                <div class="dato-label">Departamento</div>
+                <div class="dato-valor"
+                     th:text="${estacion.departamento}"></div>
+            </div>
+
+            <div>
+                <div class="dato-label">Localidad</div>
+                <div class="dato-valor"
+                     th:text="${estacion.localidad}"></div>
+            </div>
+
+            <div>
+                <div class="dato-label">Estado de estación</div>
+                <span class="estado"
+                      th:text="${estacion.estado}">
+                    ACTIVO
+                </span>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- INVENTARIO ACTUAL -->
+    <section>
+        <div class="seccion-titulo">
+            <h2>Inventario actual por combustible</h2>
+            <p>Último saldo registrado para cada tipo de combustible.</p>
+        </div>
+
+        <div th:if="${#lists.isEmpty(inventarioActual)}"
+             class="sin-datos">
+            No existen registros de inventario para esta estación.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(inventarioActual)}"
+             class="inventario-grid">
+
+            <article class="combustible-card"
+                     th:each="item : ${inventarioActual}">
+
+                <div class="combustible-header">
+                    <h3 th:text="${item.nombreCombustible}">
+                        Combustible
+                    </h3>
+
+                    <div class="icono"
+                         th:text="${item.idTipoCombustible == 3 ? '🍃' : '⛽'}">
+                        ⛽
+                    </div>
+                </div>
+
+                <div class="saldo-label">Saldo disponible</div>
+
+                <div>
+                    <span class="saldo"
+                          th:text="${#numbers.formatDecimal(item.saldo, 1, 'COMMA', 2, 'POINT')}">
+                        0.00
+                    </span>
+
+                    <span class="unidad"
+                          th:text="${item.idTipoCombustible == 3 ? 'm³' : 'L'}">
+                        L
+                    </span>
+                </div>
+
+                <div class="fecha">
+                    Último registro:
+                    <span th:text="${item.fecha != null
+                        ? #temporals.format(item.fecha, 'dd/MM/yyyy HH:mm')
+                        : 'Sin fecha'}">
+                    </span>
+                </div>
+
+            </article>
+        </div>
+    </section>
+
+    <!-- RESUMEN DE MOVIMIENTOS -->
+    <section>
+        <div class="seccion-titulo">
+            <h2>Resumen de movimientos</h2>
+            <p>Totales calculados según los registros del historial y los filtros aplicados.</p>
+        </div>
+
+        <div class="panel">
+            <div class="resumen-grid">
+
+                <div class="resumen-item">
+                    <div class="etiqueta">Combustible recibido</div>
+                    <div class="valor valor-recibido" id="totalRecibido">
+                        0,00
+                    </div>
+                </div>
+
+                <div class="resumen-item">
+                    <div class="etiqueta">Combustible vendido</div>
+                    <div class="valor valor-vendido" id="totalVendido">
+                        0,00
+                    </div>
+                </div>
+
+                <div class="resumen-item">
+                    <div class="etiqueta">Variación de movimientos</div>
+                    <div class="valor valor-variacion" id="variacion">
+                        0,00
+                    </div>
+                </div>
+
+            </div>
+            <p class="subtitulo" style="margin-top:14px;">
+                Los totales se calculan sobre los registros históricos visibles.
+                La unidad corresponde al combustible seleccionado.
+            </p>
+        </div>
+    </section>
+
+    <!-- HISTORIAL -->
+    <section class="historial-panel">
+
+        <div class="historial-header">
+            <h2>Historial de inventario</h2>
+            <p>Registros de existencias, recepciones y ventas de la estación.</p>
+
+            <div class="filtros">
+
+                <div class="campo">
+                    <label for="filtroCombustible">Combustible</label>
+                    <select id="filtroCombustible">
+                        <option value="">Todos los combustibles</option>
+                        <option th:each="item : ${inventarioActual}"
+                                th:value="${item.nombreCombustible}"
+                                th:text="${item.nombreCombustible}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="fechaDesde">Desde</label>
+                    <input type="date" id="fechaDesde">
+                </div>
+
+                <div class="campo">
+                    <label for="fechaHasta">Hasta</label>
+                    <input type="date" id="fechaHasta">
+                </div>
+
+                <button type="button" class="btn btn-verde"
+                        onclick="filtrarHistorial()">
+                    🔎 Consultar
+                </button>
+
+                <button type="button" class="btn"
+                        onclick="exportarCSV()">
+                    ↓ Exportar Excel
+                </button>
+
+            </div>
+        </div>
+
+        <div class="tabla-scroll">
+            <table class="tabla" id="tablaHistorial">
+
+                <thead>
+                    <tr>
+                        <th>N.º</th>
+                        <th>Fecha</th>
+                        <th>Combustible</th>
+                        <th>Existencia inicial</th>
+                        <th>Recibido</th>
+                        <th>Vendido</th>
+                        <th>Saldo final</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="item : ${historial}"
+                        class="fila-historial"
+                        th:data-combustible="${item.nombreCombustible}"
+                        th:data-fecha="${item.fecha != null ? #temporals.format(item.fecha, 'yyyy-MM-dd') : ''}"
+                        th:data-recibido="${item.litrosRecibidos}"
+                        th:data-vendido="${item.litrosVendidos}"
+                        th:data-saldo="${item.saldo}"
+                        th:data-unidad="${item.idTipoCombustible == 3 ? 'm³' : 'L'}">
+
+                        <td th:text="${item.idInventario}"></td>
+
+                        <td th:text="${item.fecha != null
+                            ? #temporals.format(item.fecha, 'dd/MM/yyyy HH:mm')
+                            : '-'}">
+                        </td>
+
+                        <td class="nombre-combustible"
+                            th:text="${item.nombreCombustible}">
+                        </td>
+
+                        <td th:text="${item.existenciaInicial}"></td>
+
+                        <td th:text="${item.litrosRecibidos}"></td>
+
+                        <td th:text="${item.litrosVendidos}"></td>
+
+                        <td class="saldo-tabla"
+                            th:text="${item.saldo}">
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(historial)}">
+                        <td colspan="7" class="historial-vacio">
+                            No existen registros históricos para esta estación.
+                        </td>
+                    </tr>
+
+                    <tr id="sinResultados" style="display:none;">
+                        <td colspan="7" class="historial-vacio">
+                            No se encontraron registros con los filtros seleccionados.
+                        </td>
+                    </tr>
+
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pie-tabla">
+            <span>Registros encontrados: </span>
+            <strong id="cantidadRegistros"
+                    th:text="${#lists.size(historial)}">0</strong>
+        </div>
+
+    </section>
+
+</div>
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const filas = Array.from(
+        document.querySelectorAll(".fila-historial")
+    );
+
+    const filtroCombustible =
+        document.getElementById("filtroCombustible");
+
+    const fechaDesde = document.getElementById("fechaDesde");
+    const fechaHasta = document.getElementById("fechaHasta");
+
+    const sinResultados =
+        document.getElementById("sinResultados");
+
+    function numero(valor) {
+        if (valor === null || valor === undefined || valor === "") {
+            return 0;
+        }
+
+        const resultado = Number(String(valor).replace(",", "."));
+        return Number.isFinite(resultado) ? resultado : 0;
+    }
+
+    function formato(valor) {
+        return valor.toLocaleString("es-BO", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
+    window.filtrarHistorial = function () {
+
+        const combustible =
+            filtroCombustible.value.trim().toLowerCase();
+
+        const desde = fechaDesde.value;
+        const hasta = fechaHasta.value;
+
+        let recibidos = 0;
+        let vendidos = 0;
+        let encontrados = 0;
+
+        filas.forEach(function (fila) {
+
+            const nombre =
+                (fila.dataset.combustible || "").toLowerCase();
+
+            const fecha = fila.dataset.fecha || "";
+
+            const coincideCombustible =
+                combustible === "" || nombre === combustible;
+
+            const coincideDesde =
+                desde === "" || (fecha !== "" && fecha >= desde);
+
+            const coincideHasta =
+                hasta === "" || (fecha !== "" && fecha <= hasta);
+
+            const mostrar =
+                coincideCombustible &&
+                coincideDesde &&
+                coincideHasta;
+
+            fila.style.display = mostrar ? "" : "none";
+
+            if (mostrar) {
+                recibidos += numero(fila.dataset.recibido);
+                vendidos += numero(fila.dataset.vendido);
+                encontrados++;
+            }
+        });
+
+        document.getElementById("totalRecibido").textContent =
+            formato(recibidos);
+
+        document.getElementById("totalVendido").textContent =
+            formato(vendidos);
+
+        document.getElementById("variacion").textContent =
+            formato(recibidos - vendidos);
+
+        document.getElementById("cantidadRegistros").textContent =
+            encontrados;
+
+        if (sinResultados) {
+            sinResultados.style.display =
+                filas.length > 0 && encontrados === 0 ? "" : "none";
+        }
+    };
+
+    window.exportarCSV = function () {
+
+        const filasVisibles = filas.filter(function (fila) {
+            return fila.style.display !== "none";
+        });
+
+        if (filasVisibles.length === 0) {
+            alert("No hay registros para exportar.");
+            return;
+        }
+
+        const encabezados = [
+            "N.º",
+            "Fecha",
+            "Combustible",
+            "Existencia inicial",
+            "Recibido",
+            "Vendido",
+            "Saldo final",
+            "Unidad"
+        ];
+
+        const datos = filasVisibles.map(function (fila) {
+
+            const celdas = fila.querySelectorAll("td");
+
+            return [
+                celdas[0].textContent.trim(),
+                celdas[1].textContent.trim(),
+                celdas[2].textContent.trim(),
+                celdas[3].textContent.trim(),
+                celdas[4].textContent.trim(),
+                celdas[5].textContent.trim(),
+                celdas[6].textContent.trim(),
+                fila.dataset.unidad || "L"
+            ];
+        });
+
+        function escapar(valor) {
+            return '"' + String(valor).replace(/"/g, '""') + '"';
+        }
+
+        const contenido = [
+            encabezados,
+            ...datos
+        ].map(fila => fila.map(escapar).join(";")).join("\r\n");
+
+        const archivo = new Blob(
+            ["\uFEFF" + contenido],
+            { type: "text/csv;charset=utf-8;" }
+        );
+
+        const url = URL.createObjectURL(archivo);
+        const enlace = document.createElement("a");
+
+        enlace.href = url;
+        enlace.download = "historial_inventario_estacion.csv";
+
+        document.body.appendChild(enlace);
+        enlace.click();
+        document.body.removeChild(enlace);
+
+        URL.revokeObjectURL(url);
+    };
+
+    // Mostrar inicialmente todos los movimientos.
+    window.filtrarHistorial();
+
+});
+</script>
+
+</body>
+</html>

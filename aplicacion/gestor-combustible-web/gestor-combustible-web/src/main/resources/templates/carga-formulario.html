@@ -1,0 +1,538 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Registrar carga</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        body {
+            background: #0f172a;
+            color: #f1f5f9;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 18px;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 25px;
+        }
+
+        .panel h1 {
+            margin-top: 0;
+            font-size: 28px;
+        }
+
+        .descripcion {
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            box-sizing: border-box;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: #111827;
+            color: white;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 2px #38bdf833;
+        }
+
+        input[readonly] {
+            color: #4ade80;
+            font-weight: 600;
+            cursor: not-allowed;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        .campo {
+            margin-bottom: 16px;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 19px;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .guardar {
+            background: #159765;
+        }
+
+        .guardar:hover {
+            background: #128052;
+        }
+
+        .volver {
+            background: #475569;
+        }
+
+        .volver:hover {
+            background: #334155;
+        }
+
+        .mensaje {
+            background: #7f1d1d;
+            color: #fecaca;
+            border: 1px solid #991b1b;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .saldo {
+            color: #4ade80;
+            font-size: 13px;
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+
+        .nota {
+            background: #172554;
+            border: 1px solid #1e40af;
+            color: #bfdbfe;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 18px;
+        }
+
+        .unidad {
+            color: #4ade80;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        @media(max-width:650px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contenedor {
+                margin: 15px auto;
+                padding: 0 12px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+
+            .panel h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{layout :: menuPrincipal}"></div>
+
+<main class="contenedor">
+
+    <section class="panel">
+
+        <!-- ENCABEZADO -->
+
+        <h1>Registrar nueva carga</h1>
+
+        <p class="descripcion">
+            La carga será validada automáticamente según las reglas
+            de control, la disponibilidad de inventario y el cupo
+            del vehículo. Su estado dependerá del resultado
+            de las validaciones.
+        </p>
+
+        <!-- MENSAJE DE ERROR -->
+
+        <div th:if="${error}"
+             class="mensaje"
+             role="alert"
+             th:text="${error}">
+        </div>
+
+        <!-- FORMULARIO -->
+
+        <form th:action="@{/cargas/guardar}"
+              th:object="${carga}"
+              method="post">
+
+            <!-- ASIGNACIÓN -->
+
+            <div class="campo">
+
+                <label for="asignacion">
+                    Conductor y vehículo asignado
+                </label>
+
+                <select th:field="*{idAsignacion}"
+                        id="asignacion"
+                        required>
+
+                    <option value="">
+                        Seleccione una asignación
+                    </option>
+
+                    <option th:each="a : ${asignaciones}"
+                            th:value="${a.idAsignacion}"
+                            th:attr="
+                                data-combustible=${a.idTipoCombustible},
+                                data-nombre-combustible=${a.combustible}"
+                            th:text="${a.conductor + ' - ' + a.placa}">
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="form-grid">
+
+                <!-- ESTACIÓN -->
+
+                <div class="campo">
+
+                    <label for="estacion">
+                        Estación de servicio
+                    </label>
+
+                    <select th:field="*{idEstacion}"
+                            id="estacion"
+                            required>
+
+                        <option value="">
+                            Seleccione estación
+                        </option>
+
+                        <option th:each="e : ${estaciones}"
+                                th:value="${e.idEstacion}"
+                                th:text="${e.nombre + ' - ' + e.localidad}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- COMBUSTIBLE -->
+
+                <div class="campo">
+
+                    <label for="combustibleTexto">
+                        Tipo de combustible del vehículo
+                    </label>
+
+                    <input type="hidden"
+                           th:field="*{idTipoCombustible}"
+                           id="combustible">
+
+                    <input type="text"
+                           id="combustibleTexto"
+                           readonly
+                           placeholder="Seleccione una asignación">
+
+                    <div class="unidad"
+                         id="unidadTexto">
+                    </div>
+
+                </div>
+
+                <!-- CANTIDAD -->
+
+                <div class="campo">
+
+                    <label for="litrosCargados">
+                        Cantidad de combustible cargada
+                    </label>
+
+                    <input type="number"
+                           th:field="*{litrosCargados}"
+                           id="litrosCargados"
+                           step="0.01"
+                           min="0.01"
+                           placeholder="Ingrese la cantidad"
+                           required>
+
+                    <div class="unidad" id="unidadCantidad">
+                        Seleccione primero el combustible.
+                    </div>
+
+                </div>
+
+                <!-- MONTO AUTOMÁTICO -->
+
+                <div class="campo">
+
+                    <label for="montoTotal">
+                        Monto total
+                    </label>
+
+                    <input type="number"
+                           id="montoTotal"
+                           step="0.01"
+                           readonly
+                           placeholder="Se calculará automáticamente">
+
+                    <div class="unidad">
+                        Calculado según el cupo y los precios vigentes.
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- INVENTARIO -->
+
+            <div id="saldo" class="saldo">
+                Selecciona una asignación y una estación
+                para consultar el inventario disponible.
+            </div>
+
+            <!-- OBSERVACIÓN -->
+
+            <div class="campo" style="margin-top:20px;">
+
+                <label for="observacion">
+                    Observación
+                </label>
+
+                <textarea th:field="*{observacion}"
+                          id="observacion"
+                          maxlength="255"
+                          placeholder="Detalle adicional de la carga..."></textarea>
+
+            </div>
+
+            <!-- INFORMACIÓN -->
+
+            <div class="nota">
+
+                <strong>Importante:</strong>
+
+                El sistema comprobará las reglas activas,
+                el inventario disponible y el cupo mensual
+                antes de determinar el estado de la carga.
+
+            </div>
+
+            <!-- BOTONES -->
+
+            <div class="acciones">
+
+                <button type="submit" class="btn guardar">
+                    Registrar carga
+                </button>
+
+                <a th:href="@{/cargas}" class="btn volver">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script>
+
+    const asignacion = document.getElementById('asignacion');
+    const estacion = document.getElementById('estacion');
+
+    const combustible = document.getElementById('combustible');
+    const combustibleTexto = document.getElementById('combustibleTexto');
+
+    const unidadTexto = document.getElementById('unidadTexto');
+    const unidadCantidad = document.getElementById('unidadCantidad');
+
+    const saldo = document.getElementById('saldo');
+
+    const cantidad = document.getElementById('litrosCargados');
+
+    // =====================================================
+    // DETERMINAR UNIDAD DE MEDIDA
+    // =====================================================
+
+    function obtenerUnidad(idCombustible) {
+
+        // ID 3 corresponde a GNV según la configuración actual.
+        if (String(idCombustible) === '3') {
+            return 'm³';
+        }
+
+        return 'L';
+    }
+
+    // =====================================================
+    // CAMBIAR ASIGNACIÓN
+    // =====================================================
+
+    asignacion.addEventListener('change', function () {
+
+        const opcion = this.options[this.selectedIndex];
+
+        const idCombustibleSeleccionado =
+            opcion.dataset.combustible || '';
+
+        const nombreCombustible =
+            opcion.dataset.nombreCombustible || '';
+
+        combustible.value = idCombustibleSeleccionado;
+
+        combustibleTexto.value = nombreCombustible;
+
+        if (idCombustibleSeleccionado) {
+
+            const unidad = obtenerUnidad(
+                idCombustibleSeleccionado
+            );
+
+            unidadTexto.textContent =
+                'Unidad de medida: ' + unidad;
+
+            unidadCantidad.textContent =
+                'Ingrese la cantidad en ' + unidad + '.';
+
+        } else {
+
+            combustibleTexto.value = '';
+            unidadTexto.textContent = '';
+
+            unidadCantidad.textContent =
+                'Seleccione primero el combustible.';
+        }
+
+        consultarInventario();
+    });
+
+    // =====================================================
+    // CAMBIAR ESTACIÓN
+    // =====================================================
+
+    estacion.addEventListener('change', consultarInventario);
+
+    // =====================================================
+    // CONSULTAR INVENTARIO
+    // =====================================================
+
+    async function consultarInventario() {
+
+        const idEstacion = estacion.value;
+        const idCombustible = combustible.value;
+
+        if (!idEstacion || !idCombustible) {
+
+            saldo.textContent =
+                'Selecciona una asignación y una estación.';
+
+            return;
+        }
+
+        saldo.textContent = 'Consultando inventario...';
+
+        try {
+
+            const respuesta = await fetch(
+                '/cargas/inventario/' +
+                encodeURIComponent(idEstacion)
+            );
+
+            if (!respuesta.ok) {
+                throw new Error(
+                    'No se pudo consultar el inventario disponible.'
+                );
+            }
+
+            const inventarios = await respuesta.json();
+
+            const item = inventarios.find(
+                i => String(i.idTipoCombustible) ===
+                     String(idCombustible)
+            );
+
+            if (item) {
+
+                const unidad = obtenerUnidad(idCombustible);
+
+                saldo.textContent =
+                    'Inventario disponible: ' +
+                    item.saldo + ' ' + unidad;
+
+            } else {
+
+                saldo.textContent =
+                    'No existe inventario para este combustible ' +
+                    'en esta estación.';
+            }
+
+        } catch (error) {
+
+            saldo.textContent = error.message;
+
+        }
+    }
+
+    // =====================================================
+    // INICIALIZAR SI EXISTE UNA ASIGNACIÓN SELECCIONADA
+    // =====================================================
+
+    if (asignacion.value) {
+        asignacion.dispatchEvent(
+            new Event('change')
+        );
+    }
+
+</script>
+
+</body>
+</html>

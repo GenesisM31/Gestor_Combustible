@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva persona | Gestor de Combustible</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 35px 20px;
+            font-family: Arial, sans-serif;
+            background: #0b1220;
+            color: #e5e7eb;
+        }
+
+        .contenedor {
+            max-width: 650px;
+            margin: 35px auto;
+            padding: 30px;
+            background: #111c2e;
+            border: 1px solid #26364d;
+            border-radius: 14px;
+        }
+
+        h1 { margin-top: 0; color: #60a5fa; }
+
+        .descripcion {
+            color: #9ca3af;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 8px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0b1220;
+            color: white;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #60a5fa;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .boton {
+            flex: 1;
+            padding: 13px;
+            border-radius: 8px;
+            text-align: center;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .guardar {
+            background: #2563eb;
+            color: white;
+        }
+
+        .volver {
+            background: #334155;
+            color: white;
+        }
+
+        .mensaje-error {
+            padding: 12px;
+            background: #7f1d1d;
+            border-radius: 8px;
+            color: #fecaca;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Registrar persona natural</h1>
+
+    <p class="descripcion">
+        Registra los datos de una persona propietaria de uno o varios vehículos.
+    </p>
+
+    <div class="mensaje-error"
+         th:if="${mensajeError}"
+         th:text="${mensajeError}">
+    </div>
+
+    <form th:action="@{/personas/guardar-persona}"
+          th:object="${entidad}"
+          method="post">
+
+        <label for="nombreEntidad">Nombre completo</label>
+
+        <input type="text"
+               id="nombreEntidad"
+               th:field="*{nombreEntidad}"
+               maxlength="100"
+               placeholder="Ingrese nombres y apellidos"
+               required>
+
+        <label for="ciNit">Cédula de identidad (CI)</label>
+
+        <input type="text"
+               id="ciNit"
+               th:field="*{ciNit}"
+               maxlength="20"
+               placeholder="Ingrese el número de CI"
+               required>
+
+        <div class="botones">
+
+            <a th:href="@{/personas}"
+               class="boton volver">
+                Volver
+            </a>
+
+            <button type="submit"
+                    class="boton guardar">
+                Guardar persona
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,785 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuración de cupos | Gestor de Combustible</title>
+
+    <style>
+        
+:root {
+    --azul: #111827;
+    --azul-claro: #2563eb;
+    --verde: #159765;
+    --verde-claro: #1db77a;
+    --rojo: #dc2626;
+    --fondo: #0f172a;
+    --panel: #1e293b;
+    --panel-hover: #26374f;
+    --texto: #f1f5f9;
+    --gris: #94a3b8;
+    --borde: #334155;
+    --blanco: #ffffff;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--fondo);
+    margin: 0;
+    padding: 28px;
+    color: var(--texto);
+}
+
+.contenedor {
+    max-width: 1450px;
+    margin: auto;
+}
+
+.encabezado {
+    background: var(--azul);
+    color: white;
+    padding: 27px 30px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    margin-bottom: 25px;
+}
+
+.encabezado h1 {
+    margin: 0 0 9px;
+    font-size: 27px;
+}
+
+.encabezado p {
+    margin: 0;
+    color: var(--gris);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mensaje, .error {
+    padding: 14px 17px;
+    border-radius: 8px;
+    margin-bottom: 18px;
+    font-size: 14px;
+}
+
+.mensaje {
+    background: #123c32;
+    color: #86efac;
+    border: 1px solid #166534;
+}
+
+.error {
+    background: #451a1a;
+    color: #fca5a5;
+    border: 1px solid #991b1b;
+}
+
+.resumen {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.tarjeta {
+    background: var(--panel);
+    padding: 22px;
+    border-radius: 11px;
+    border: 1px solid var(--borde);
+}
+
+.tarjeta-titulo {
+    font-size: 14px;
+    color: var(--gris);
+    font-weight: 600;
+}
+
+.tarjeta-valor {
+    display: block;
+    font-size: 32px;
+    font-weight: bold;
+    margin-top: 13px;
+    color: var(--texto);
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--borde);
+    border-radius: 11px;
+    padding: 23px;
+    margin-bottom: 25px;
+}
+
+.panel h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    color: var(--texto);
+}
+
+.descripcion {
+    color: var(--gris);
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+
+.formulario-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #cbd5e1;
+}
+
+input, select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid var(--borde);
+    border-radius: 7px;
+    font-size: 13px;
+    color: var(--texto);
+    background: #0f172a;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--verde-claro);
+    box-shadow: 0 0 0 3px #1db77a20;
+}
+
+input:disabled, input:read-only {
+    opacity: .7;
+    cursor: not-allowed;
+}
+
+.campo-completo {
+    grid-column: 1 / -1;
+}
+
+.fechas {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.oculto {
+    display: none !important;
+}
+
+.botones {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: .2s;
+}
+
+button:hover {
+    opacity: .88;
+    transform: translateY(-1px);
+}
+
+.guardar {
+    background: var(--verde);
+    color: white;
+}
+
+.cancelar {
+    background: #334155;
+    color: white;
+}
+
+.activar {
+    background: #14532d;
+    color: #86efac;
+}
+
+.desactivar {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+.tabla-contenedor {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+}
+
+thead {
+    background: #111827;
+}
+
+th, td {
+    padding: 13px 10px;
+    border-bottom: 1px solid var(--borde);
+    text-align: left;
+    vertical-align: middle;
+    font-size: 13px;
+    color: var(--texto);
+}
+
+th {
+    color: var(--gris);
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+tbody tr:hover {
+    background: var(--panel-hover);
+}
+
+.estado {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.activo {
+    background: #14532d;
+    color: #86efac;
+}
+
+.inactivo {
+    background: #7f1d1d;
+    color: #fecaca;
+}
+
+.informacion {
+    margin-top: 20px;
+    padding: 15px;
+    background: #172554;
+    border: 1px solid #1e40af;
+    border-radius: 8px;
+    color: #bfdbfe;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.acciones {
+    min-width: 150px;
+}
+
+@media(max-width: 850px) {
+    body {
+        padding: 14px;
+    }
+
+    .resumen, .formulario-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .fechas {
+        grid-template-columns: 1fr;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <header class="encabezado">
+        <h1>Configuración de cupos</h1>
+        <p>
+            Administración de cupos de combustible por grupo de vehículos
+            y tipo de combustible.
+        </p>
+    </header>
+
+    <!-- MENSAJES -->
+
+    <div th:if="${mensaje}"
+         class="mensaje"
+         role="status"
+         th:text="${mensaje}">
+    </div>
+
+    <div th:if="${error}"
+         class="error"
+         role="alert"
+         th:text="${error}">
+    </div>
+
+    <!-- RESUMEN -->
+
+    <section class="resumen">
+
+        <div class="tarjeta">
+            <span class="tarjeta-titulo">Total de configuraciones</span>
+            <strong class="tarjeta-valor" th:text="${total}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <span class="tarjeta-titulo">Configuraciones activas</span>
+            <strong class="tarjeta-valor" th:text="${activas}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <span class="tarjeta-titulo">Configuraciones inactivas</span>
+            <strong class="tarjeta-valor" th:text="${inactivas}">0</strong>
+        </div>
+
+    </section>
+
+    <!-- FORMULARIO -->
+
+    <section class="panel">
+
+        <h2 id="tituloFormulario">Registrar configuración de cupo</h2>
+
+        <p class="descripcion">
+            Selecciona el grupo, combustible y condiciones del cupo.
+        </p>
+
+        <form id="formularioCupo"
+              th:action="@{/configuracion-cupo/registrar}"
+              method="post">
+
+            <input type="hidden"
+                   id="idConfiguracion"
+                   name="idConfiguracion">
+
+            <div class="formulario-grid">
+
+                <!-- GRUPO -->
+
+                <div class="campo">
+                    <label for="idGrupo">Grupo de vehículos</label>
+
+                    <select id="idGrupo" name="idGrupo" required>
+                        <option value="">Seleccionar grupo</option>
+
+                        <option th:each="grupo : ${grupos}"
+                                th:value="${grupo.idGrupo}"
+                                th:text="${grupo.nombreGrupo}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- COMBUSTIBLE -->
+
+                <div class="campo">
+                    <label for="idTipoCombustible">Tipo de combustible</label>
+
+                    <select id="idTipoCombustible"
+                            name="idTipoCombustible"
+                            required>
+
+                        <option value="">Seleccionar combustible</option>
+
+                        <option th:each="combustible : ${combustibles}"
+                                th:value="${combustible.idTipoCombustible}"
+                                th:text="${combustible.nombre + ' (' + combustible.unidadMedida + ')'}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- CUPO -->
+
+                <div class="campo">
+                    <label for="cupoCantidad">Cantidad de cupo</label>
+
+                    <input type="number"
+                           id="cupoCantidad"
+                           name="cupoCantidad"
+                           min="0"
+                           step="0.001"
+                           value="0"
+                           required>
+                </div>
+
+                <!-- MODALIDAD -->
+
+                <div class="campo">
+                    <label for="modalidad">Modalidad</label>
+
+                    <select id="modalidad"
+                            name="modalidad"
+                            required
+                            onchange="controlarModalidad()">
+
+                        <option value="MENSUAL">Mensual</option>
+                        <option value="TEMPORAL">Temporal</option>
+
+                    </select>
+                </div>
+
+                <!-- SUBVENCIÓN -->
+
+                <div class="campo">
+                    <label for="subvencionActiva">Subvención</label>
+
+                    <select id="subvencionActiva"
+                            name="subvencionActiva"
+                            required
+                            onchange="controlarSubvencion()">
+
+                        <option value="S">Activa</option>
+                        <option value="N">Inactiva</option>
+
+                    </select>
+                </div>
+
+                <!-- ESTADO -->
+
+                <div class="campo">
+                    <label for="estado">Estado</label>
+
+                    <select id="estado" name="estado" required>
+                        <option value="A">Activo</option>
+                        <option value="I">Inactivo</option>
+                    </select>
+                </div>
+
+                <!-- FECHAS -->
+
+                <div id="contenedorFechas" class="campo-completo oculto">
+
+                    <div class="fechas">
+
+                        <div class="campo">
+                            <label for="fechaInicio">Fecha de inicio</label>
+
+                            <input type="date"
+                                   id="fechaInicio"
+                                   name="fechaInicio">
+                        </div>
+
+                        <div class="campo">
+                            <label for="fechaFin">Fecha de finalización</label>
+
+                            <input type="date"
+                                   id="fechaFin"
+                                   name="fechaFin">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="botones">
+
+                <button type="submit"
+                        class="guardar"
+                        id="btnGuardar">
+                    Registrar configuración
+                </button>
+
+                <button type="button"
+                        class="cancelar oculto"
+                        id="btnCancelar"
+                        onclick="cancelarEdicion()">
+                    Cancelar edición
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- TABLA -->
+
+    <section class="panel">
+
+        <h2>Configuraciones registradas</h2>
+
+        <p class="descripcion">
+            Consulta y administra las configuraciones de cupos existentes.
+        </p>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Grupo</th>
+                        <th>Combustible</th>
+                        <th>Cupo</th>
+                        <th>Modalidad</th>
+                        <th>Vigencia</th>
+                        <th>Subvención</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="c : ${configuraciones}">
+
+                        <td th:text="${c.idConfiguracion}"></td>
+
+                        <td th:text="${c.nombreGrupo}"></td>
+
+                        <td th:text="${c.nombreCombustible}"></td>
+
+                        <td>
+                            <span th:text="${c.cupoCantidad}"></span>
+                            <span th:text="${c.unidadMedida}"></span>
+                        </td>
+
+                        <td th:text="${c.modalidad}"></td>
+
+                        <td>
+                            <span th:if="${c.modalidad == 'MENSUAL'}">
+                                Cada mes
+                            </span>
+
+                            <span th:if="${c.modalidad == 'TEMPORAL'}"
+                                  th:text="${c.fechaInicio + ' / ' + c.fechaFin}">
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:if="${c.subvencionActiva == 'S'}">
+                                ACTIVA
+                            </span>
+
+                            <span th:if="${c.subvencionActiva == 'N'}">
+                                INACTIVA
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:if="${c.estado == 'A'}"
+                                  class="estado activo">
+                                ACTIVO
+                            </span>
+
+                            <span th:if="${c.estado == 'I'}"
+                                  class="estado inactivo">
+                                INACTIVO
+                            </span>
+                        </td>
+
+                        <td class="acciones">
+
+                            <button type="button"
+                                    class="guardar"
+                                    th:attr="
+                                      data-id=${c.idConfiguracion},
+                                      data-grupo=${c.idGrupo},
+                                      data-combustible=${c.idTipoCombustible},
+                                      data-cupo=${c.cupoCantidad},
+                                      data-modalidad=${c.modalidad},
+                                      data-inicio=${c.fechaInicio},
+                                      data-fin=${c.fechaFin},
+                                      data-subvencion=${c.subvencionActiva},
+                                      data-estado=${c.estado}"
+                                    onclick="editarCupo(this)">
+                                Editar
+                            </button>
+
+                            <form th:action="@{/configuracion-cupo/estado/{id}(id=${c.idConfiguracion})}"
+                                  method="post"
+                                  style="display:inline">
+
+                                <input type="hidden"
+                                       name="estado"
+                                       th:value="${c.estado == 'A' ? 'I' : 'A'}">
+
+                                <button type="submit"
+                                        th:class="${c.estado == 'A' ? 'desactivar' : 'activar'}"
+                                        th:text="${c.estado == 'A' ? 'Desactivar' : 'Activar'}">
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(configuraciones)}">
+                        <td colspan="9" style="text-align:center;padding:30px;">
+                            No existen configuraciones registradas.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="informacion">
+
+            <strong>Información:</strong>
+
+            Las configuraciones activas participan en el cálculo del
+            cupo de combustible. Las configuraciones inactivas permanecen
+            registradas, pero no deben aplicarse a nuevas cargas.
+
+            La modalidad mensual renueva el cupo cada mes.
+            La modalidad temporal se aplica únicamente dentro de sus fechas
+            de vigencia.
+
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+    const formulario = document.getElementById("formularioCupo");
+
+    function controlarModalidad() {
+
+        const modalidad = document.getElementById("modalidad").value;
+
+        const contenedor = document.getElementById("contenedorFechas");
+
+        const inicio = document.getElementById("fechaInicio");
+        const fin = document.getElementById("fechaFin");
+
+        if (modalidad === "TEMPORAL") {
+
+            contenedor.classList.remove("oculto");
+
+            inicio.required = true;
+            fin.required = true;
+
+        } else {
+
+            contenedor.classList.add("oculto");
+
+            inicio.required = false;
+            fin.required = false;
+
+            inicio.value = "";
+            fin.value = "";
+        }
+    }
+
+    function controlarSubvencion() {
+
+        const subvencion =
+            document.getElementById("subvencionActiva").value;
+
+        const cupo = document.getElementById("cupoCantidad");
+
+        if (subvencion === "N") {
+            cupo.value = "0";
+        }
+
+        cupo.readOnly = subvencion === "N";
+    }
+
+    function editarCupo(boton) {
+
+        document.getElementById("idConfiguracion").value =
+            boton.dataset.id;
+
+        document.getElementById("idGrupo").value =
+            boton.dataset.grupo;
+
+        document.getElementById("idTipoCombustible").value =
+            boton.dataset.combustible;
+
+        document.getElementById("cupoCantidad").value =
+            boton.dataset.cupo;
+
+        document.getElementById("modalidad").value =
+            boton.dataset.modalidad;
+
+        document.getElementById("fechaInicio").value =
+            boton.dataset.inicio || "";
+
+        document.getElementById("fechaFin").value =
+            boton.dataset.fin || "";
+
+        document.getElementById("subvencionActiva").value =
+            boton.dataset.subvencion;
+
+        document.getElementById("estado").value =
+            boton.dataset.estado;
+
+        controlarModalidad();
+        controlarSubvencion();
+
+        formulario.action = "/configuracion-cupo/actualizar";
+
+        document.getElementById("tituloFormulario").textContent =
+            "Editar configuración de cupo";
+
+        document.getElementById("btnGuardar").textContent =
+            "Guardar cambios";
+
+        document.getElementById("btnCancelar").classList.remove("oculto");
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    function cancelarEdicion() {
+
+        formulario.reset();
+
+        formulario.action = "/configuracion-cupo/registrar";
+
+        document.getElementById("idConfiguracion").value = "";
+
+        document.getElementById("tituloFormulario").textContent =
+            "Registrar configuración de cupo";
+
+        document.getElementById("btnGuardar").textContent =
+            "Registrar configuración";
+
+        document.getElementById("btnCancelar").classList.add("oculto");
+
+        controlarModalidad();
+        controlarSubvencion();
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+
+        controlarModalidad();
+        controlarSubvencion();
+
+    });
+
+</script>
+
+</body>
+</html>

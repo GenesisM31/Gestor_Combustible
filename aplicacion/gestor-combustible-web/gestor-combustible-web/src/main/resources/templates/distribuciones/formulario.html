@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nueva distribución</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .contenedor {
+            max-width: 750px;
+            margin: 30px auto;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        h1 {
+            margin-top: 0;
+            color: white;
+        }
+
+        .descripcion {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .grupo {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            background: #0f172a;
+            color: white;
+            font-size: 15px;
+        }
+
+        select:focus, input:focus {
+            outline: 2px solid #159765;
+        }
+
+        .botones {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button, .volver {
+            padding: 12px 20px;
+            border-radius: 7px;
+            border: none;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            font-size: 14px;
+        }
+
+        button {
+            background: #159765;
+        }
+
+        .volver {
+            background: #475569;
+        }
+
+        .error {
+            padding: 12px;
+            margin-bottom: 20px;
+            background: #7f1d1d;
+            color: #fecaca;
+            border-radius: 7px;
+        }
+
+        .nota {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 7px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Nueva distribución</h1>
+
+    <p class="descripcion">
+        Registra el envío de combustible desde una planta refinadora
+        hacia una estación de servicio.
+    </p>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <form th:action="@{/distribuciones/guardar}"
+          th:object="${distribucion}"
+          method="post">
+
+        <div class="grupo">
+            <label for="idPlanta">Planta refinadora</label>
+
+            <select id="idPlanta" th:field="*{idPlanta}" required>
+                <option value="">Seleccione una planta</option>
+
+                <option th:each="planta : ${plantas}"
+                        th:value="${planta.ID_PLANTA}"
+                        th:text="${planta.NOMBRE}">
+                </option>
+            </select>
+        </div>
+
+        <div class="grupo">
+            <label for="idEstacion">Estación de servicio</label>
+
+            <select id="idEstacion" th:field="*{idEstacion}" required>
+                <option value="">Seleccione una estación</option>
+
+                <option th:each="estacion : ${estaciones}"
+                        th:value="${estacion.ID_ESTACION}"
+                        th:text="${estacion.NOMBRE}">
+                </option>
+            </select>
+        </div>
+
+        <div class="grupo">
+            <label for="idTipoCombustible">Tipo de combustible</label>
+
+            <select id="idTipoCombustible"
+                    th:field="*{idTipoCombustible}" required>
+
+                <option value="">Seleccione el combustible</option>
+
+                <option th:each="tipo : ${tiposCombustible}"
+                        th:value="${tipo.idTipoCombustible}"
+                        th:text="${tipo.nombre}">
+                </option>
+            </select>
+        </div>
+
+        <div class="grupo">
+            <label for="litrosEnviados">Cantidad de litros</label>
+
+            <input type="number"
+                   id="litrosEnviados"
+                   th:field="*{litrosEnviados}"
+                   min="0.01"
+                   step="0.01"
+                   placeholder="Ejemplo: 5000"
+                   required>
+
+            <p class="nota">
+                Introduce la cantidad de combustible que será enviada.
+            </p>
+        </div>
+
+        <div class="botones">
+            <button type="submit">Registrar distribución</button>
+
+            <a th:href="@{/distribuciones}" class="volver">
+                Volver
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+</body>
+</html>

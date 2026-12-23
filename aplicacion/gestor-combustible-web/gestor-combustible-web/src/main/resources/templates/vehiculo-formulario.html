@@ -1,0 +1,432 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title th:text="${vehiculo != null and vehiculo.idVehiculo != null ? 'Editar vehículo' : 'Registrar vehículo'}">
+        Registrar vehículo
+    </title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .formulario-contenedor {
+            width: min(100% - 64px, 1100px);
+            margin: auto;
+            padding: 30px 0;
+            color: #f1f5f9;
+        }
+
+        .formulario-panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 28px;
+        }
+
+        .formulario-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .campo label {
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            background: #111827;
+            color: white;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            outline: 2px solid #159765;
+            border-color: #159765;
+        }
+
+        .campo-completo {
+            grid-column: 1 / -1;
+        }
+
+        .ayuda-busqueda {
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .btn-guardar,
+        .btn-cancelar {
+            padding: 12px 22px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-guardar {
+            border: none;
+            background: #159765;
+            color: white;
+        }
+
+        .btn-cancelar {
+            background: #334155;
+            color: white;
+        }
+
+        .mensaje-exito {
+            background: #14532d;
+            color: #86efac;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .mensaje-error {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        @media(max-width: 650px) {
+            .formulario-contenedor {
+                width: calc(100% - 28px);
+            }
+
+            .formulario-panel {
+                padding: 18px;
+            }
+
+            .formulario-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .campo-completo {
+                grid-column: auto;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            .acciones a,
+            .acciones button {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{layout :: menuPrincipal}"></div>
+
+    <main class="formulario-contenedor">
+
+        <h1 th:text="${vehiculo != null and vehiculo.idVehiculo != null ? 'Editar vehículo' : 'Registrar vehículo'}">
+            Registrar vehículo
+        </h1>
+
+        <p style="color:#94a3b8;">
+            Complete la información del vehículo.
+        </p>
+
+        <div th:if="${mensaje}"
+             class="mensaje-exito"
+             th:text="${mensaje}">
+        </div>
+
+        <div th:if="${error}"
+             class="mensaje-error"
+             th:text="${error}">
+        </div>
+
+        <section class="formulario-panel">
+
+            <form method="post"
+                  th:action="${vehiculo != null and vehiculo.idVehiculo != null}
+                    ? @{/vehiculos/actualizar}
+                    : @{/vehiculos/guardar}">
+
+                <!-- ID oculto para edición -->
+                <input type="hidden"
+                       name="idVehiculo"
+                       th:if="${vehiculo != null and vehiculo.idVehiculo != null}"
+                       th:value="${vehiculo.idVehiculo}">
+
+                <!-- Protección CSRF -->
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}">
+
+                <div class="formulario-grid">
+
+                    <!-- PLACA -->
+                    <div class="campo">
+                        <label>Placa *</label>
+
+                        <input type="text"
+                               name="placa"
+                               maxlength="7"
+                               pattern="[0-9]{4}[A-Za-z]{3}"
+                               placeholder="Ejemplo: 1234ABC"
+                               title="Debe contener 4 números y 3 letras."
+                               style="text-transform: uppercase;"
+                               required
+                               th:value="${vehiculo != null ? vehiculo.placa : ''}">
+                    </div>
+
+                    <!-- VIN -->
+                    <div class="campo">
+                        <label>VIN</label>
+
+                        <input type="text"
+                               name="vin"
+                               maxlength="50"
+                               pattern="[A-Za-z0-9-]{1,50}"
+                               placeholder="Ingrese el VIN"
+                               title="Utilice letras, números o guiones (máximo 50 caracteres)."
+                               th:value="${vehiculo != null ? vehiculo.vin : ''}">
+                    </div>
+
+                    <!-- MARCA -->
+                    <div class="campo">
+                        <label>Marca</label>
+
+                        <input type="text"
+                               name="marca"
+                               maxlength="50"
+                               th:value="${vehiculo != null ? vehiculo.marca : ''}">
+                    </div>
+
+                    <!-- MODELO -->
+                    <div class="campo">
+                        <label>Modelo</label>
+
+                        <input type="text"
+                               name="modelo"
+                               maxlength="50"
+                               th:value="${vehiculo != null ? vehiculo.modelo : ''}">
+                    </div>
+
+                    <!-- AÑO -->
+                    <div class="campo">
+                        <label>Año</label>
+
+                        <input type="number"
+                               name="anio"
+                               min="1900"
+                               max="2026"
+                               step="1"
+                               placeholder="Ejemplo: 2020"
+                               th:value="${vehiculo != null ? vehiculo.anio : ''}">
+                    </div>
+
+                    <!-- CILINDRADA -->
+                    <div class="campo">
+                        <label>Cilindrada (CC)</label>
+
+                        <input type="number"
+                               name="cilindradaCc"
+                               min="0.01"
+                               step="any"
+                               placeholder="Ejemplo: 2000"
+                               th:value="${vehiculo != null ? vehiculo.cilindradaCc : ''}">
+                    </div>
+
+                    <!-- CAPACIDAD DEL TANQUE -->
+                    <div class="campo">
+                        <label>Capacidad del tanque</label>
+
+                        <input type="number"
+                               name="capacidadTanque"
+                               min="0.01"
+                               step="any"
+                               placeholder="Ejemplo: 50"
+                               th:value="${vehiculo != null ? vehiculo.capacidadTanque : ''}">
+                    </div>
+
+                    <!-- ESTADO -->
+                    <div class="campo">
+                        <label>Estado *</label>
+
+                        <select name="estado" required>
+
+                            <option value="">Seleccione estado</option>
+
+                            <option value="ACTIVO"
+                                    th:selected="${vehiculo != null and vehiculo.estado == 'ACTIVO'}">
+                                ACTIVO
+                            </option>
+
+                            <option value="INACTIVO"
+                                    th:selected="${vehiculo != null and vehiculo.estado == 'INACTIVO'}">
+                                INACTIVO
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- TIPO DE COMBUSTIBLE -->
+                    <div class="campo">
+                        <label>Tipo de combustible *</label>
+
+                        <select name="idTipoCombustible" required>
+
+                            <option value="">Seleccione combustible</option>
+
+                            <option th:each="c : ${combustibles}"
+                                    th:value="${c.idTipoCombustible}"
+                                    th:text="${c.nombre + ' (' + c.unidadMedida + ')'}"
+                                    th:selected="${vehiculo != null and vehiculo.idTipoCombustible == c.idTipoCombustible}">
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- CATEGORÍA -->
+                    <div class="campo">
+                        <label>Categoría *</label>
+
+                        <select name="idCategoria" required>
+
+                            <option value="">Seleccione categoría</option>
+
+                            <option th:each="c : ${categorias}"
+                                    th:value="${c.idCategoria}"
+                                    th:text="${c.nombreCategoria}"
+                                    th:selected="${vehiculo != null and vehiculo.idCategoria == c.idCategoria}">
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <!-- BUSCADOR DE ENTIDAD PROPIETARIA -->
+                    <div class="campo campo-completo">
+
+                        <label for="buscarEntidad">
+                            Buscar propietario (persona o empresa) *
+                        </label>
+
+                        <input type="text"
+                               id="buscarEntidad"
+                               placeholder="Buscar por nombre, CI, NIT o ID..."
+                               autocomplete="off"
+                               oninput="filtrarEntidades()">
+
+                        <select name="idEntidad"
+                                id="idEntidad"
+                                required>
+
+                            <option value="">
+                                Seleccione una persona o empresa
+                            </option>
+
+                            <option th:each="e : ${entidades}"
+                                    th:value="${e.idEntidad}"
+                                    th:text="${e.nombreEntidad + ' - ' + e.tipoEntidad + ' - Documento: ' + e.ciNit + ' - ID: ' + e.idEntidad}"
+                                    th:selected="${vehiculo != null and vehiculo.idEntidad == e.idEntidad}">
+                            </option>
+
+                        </select>
+
+                        <small class="ayuda-busqueda">
+                            Escriba el nombre, carnet de identidad, NIT o ID
+                            de la persona o empresa. Seleccione el resultado
+                            correcto para asignarlo al vehículo.
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <!-- BOTONES -->
+                <div class="acciones">
+
+                    <a th:href="@{/vehiculos}"
+                       class="btn-cancelar">
+                        Cancelar
+                    </a>
+
+                    <button type="submit"
+                            class="btn-guardar"
+                            th:text="${vehiculo != null and vehiculo.idVehiculo != null ? 'Actualizar vehículo' : 'Guardar vehículo'}">
+                        Guardar vehículo
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+
+    <!-- BUSCADOR DE PROPIETARIOS -->
+    <script>
+        function filtrarEntidades() {
+
+            const texto = document.getElementById("buscarEntidad")
+                .value
+                .toLowerCase()
+                .trim();
+
+            const select = document.getElementById("idEntidad");
+            const opciones = select.options;
+
+            for (let i = 0; i < opciones.length; i++) {
+
+                const opcion = opciones[i];
+
+                // Mantener visible la opción inicial
+                if (i === 0) {
+                    opcion.hidden = false;
+                    continue;
+                }
+
+                const contenido = opcion.textContent.toLowerCase();
+
+                opcion.hidden = !contenido.includes(texto);
+            }
+
+            // Limpiar la selección si deja de coincidir
+            if (select.selectedIndex > 0 &&
+                select.options[select.selectedIndex].hidden) {
+
+                select.selectedIndex = 0;
+            }
+        }
+    </script>
+
+</body>
+</html>

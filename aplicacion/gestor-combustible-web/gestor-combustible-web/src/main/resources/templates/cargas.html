@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestión de Cargas</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        body {
+            background: #0f172a;
+            color: #f1f5f9;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .contenedor {
+            width: min(100% - 40px, 1500px);
+            margin: auto;
+            padding: 30px 0;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .encabezado p {
+            color: #94a3b8;
+        }
+
+        .panel, .tarjeta {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .tarjeta h3 {
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .tarjeta strong {
+            font-size: 30px;
+        }
+
+        .azul { color: #60a5fa; }
+        .verde { color: #4ade80; }
+        .amarillo { color: #facc15; }
+        .rojo { color: #f87171; }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 15px;
+            border: 0;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin: 2px;
+        }
+
+        .btn-verde { background: #159765; }
+        .btn-azul { background: #2563eb; }
+        .btn-amarillo { background: #a16207; }
+        .btn-gris { background: #475569; }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 120px;
+            gap: 14px;
+            align-items: end;
+            margin-top: 18px;
+        }
+
+        .campo label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 12px;
+            margin-bottom: 7px;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            background: #111827;
+            color: white;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            outline: none;
+        }
+
+        .campo input:focus,
+        .campo select:focus {
+            border-color: #159765;
+        }
+
+        .acciones-filtro {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 16px;
+        }
+
+        .info-resultados {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .selector-tamanio {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .selector-tamanio select {
+            padding: 8px;
+            border-radius: 7px;
+            background: #111827;
+            border: 1px solid #475569;
+            color: white;
+        }
+
+        .tabla-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #111827;
+            color: #94a3b8;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        th, td {
+            padding: 13px 11px;
+            border-bottom: 1px solid #334155;
+            font-size: 13px;
+        }
+
+        td {
+            color: #e2e8f0;
+        }
+
+        tbody tr:hover {
+            background: #26374f;
+        }
+
+        .estado {
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .VALIDA {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .OBSERVADA {
+            background: #713f12;
+            color: #fde68a;
+        }
+
+        .RECHAZADA {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .mensaje {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .ok {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .paginacion {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 25px;
+        }
+
+        .pagina-info {
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        .btn-deshabilitado {
+            background: #334155;
+            color: #64748b;
+            pointer-events: none;
+        }
+
+        .sin-resultados {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px;
+        }
+
+        @media(max-width: 1050px) {
+            .filtros {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 850px) {
+            .resumen {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .resumen, .filtros {
+                grid-template-columns: 1fr;
+            }
+
+            .contenedor {
+                width: calc(100% - 24px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{layout :: menuPrincipal}"></div>
+
+<main class="contenedor">
+
+    <div th:if="${mensaje}" class="mensaje ok"
+         th:text="${mensaje}"></div>
+
+    <div th:if="${error}" class="mensaje error"
+         th:text="${error}"></div>
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <div>
+            <h1>Gestión de Cargas</h1>
+            <p>Registro, seguimiento y validación de transacciones de combustible.</p>
+        </div>
+
+        <div>
+            <a th:href="@{/cargas/revision}"
+               class="btn btn-amarillo">
+                Revisar observadas
+            </a>
+
+            <a th:href="@{/cargas/nuevo}"
+               class="btn btn-verde">
+                + Registrar carga
+            </a>
+        </div>
+    </header>
+
+    <!-- TARJETAS DE RESUMEN -->
+    <section class="resumen">
+
+        <div class="tarjeta">
+            <h3>Total de cargas</h3>
+            <strong class="azul" th:text="${totalCargas}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Cargas válidas</h3>
+            <strong class="verde" th:text="${cargasValidas}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <h3>En revisión</h3>
+            <strong class="amarillo" th:text="${cargasObservadas}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <h3>Rechazadas</h3>
+            <strong class="rojo" th:text="${cargasRechazadas}">0</strong>
+        </div>
+
+    </section>
+
+    <!-- FILTROS -->
+    <section class="panel">
+
+        <h3>Buscar transacciones</h3>
+
+        <p style="color:#94a3b8;font-size:13px;">
+            Filtra las cargas por conductor, placa, fechas o estado.
+        </p>
+
+        <form th:action="@{/cargas}" method="get">
+
+            <input type="hidden" name="pagina" value="0">
+
+            <div class="filtros">
+
+                <div class="campo">
+                    <label>Conductor o placa</label>
+                    <input type="text"
+                           name="busqueda"
+                           placeholder="Ej. Juan Pérez o ABC-123"
+                           th:value="${busqueda}">
+                </div>
+
+                <div class="campo">
+                    <label>Fecha inicial</label>
+                    <input type="date"
+                           name="fechaDesde"
+                           th:value="${fechaDesde}">
+                </div>
+
+                <div class="campo">
+                    <label>Fecha final</label>
+                    <input type="date"
+                           name="fechaHasta"
+                           th:value="${fechaHasta}">
+                </div>
+
+                <div class="campo">
+                    <label>Estado</label>
+                    <select name="estado">
+                        <option value="TODOS"
+                                th:selected="${estado == 'TODOS'}">
+                            Todos
+                        </option>
+
+                        <option value="VALIDA"
+                                th:selected="${estado == 'VALIDA'}">
+                            Válidas
+                        </option>
+
+                        <option value="OBSERVADA"
+                                th:selected="${estado == 'OBSERVADA'}">
+                            Observadas
+                        </option>
+
+                        <option value="RECHAZADA"
+                                th:selected="${estado == 'RECHAZADA'}">
+                            Rechazadas
+                        </option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label>Por página</label>
+                    <select name="tamanio">
+                        <option value="20"
+                                th:selected="${tamanio == 20}">
+                            20
+                        </option>
+
+                        <option value="50"
+                                th:selected="${tamanio == 50}">
+                            50
+                        </option>
+
+                        <option value="100"
+                                th:selected="${tamanio == 100}">
+                            100
+                        </option>
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="acciones-filtro">
+
+                <button type="submit" class="btn btn-verde">
+                    Buscar transacciones
+                </button>
+
+                <a th:href="@{/cargas}"
+                   class="btn btn-gris">
+                    Limpiar filtros
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- RESULTADOS -->
+    <section class="panel">
+
+        <h3>Historial de transacciones</h3>
+
+        <div class="info-resultados">
+
+            <span>
+                Resultados encontrados:
+                <strong th:text="${totalResultados}">0</strong>
+            </span>
+
+            <span>
+                Página
+                <strong th:text="${paginaActual + 1}">1</strong>
+                de
+                <strong th:text="${totalPaginas}">1</strong>
+            </span>
+
+        </div>
+
+        <div class="tabla-wrap">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha</th>
+                        <th>Conductor</th>
+                        <th>Vehículo</th>
+                        <th>Estación</th>
+                        <th>Combustible</th>
+                        <th>Litros</th>
+                        <th>Monto</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="c : ${cargas}">
+
+                        <td th:text="${c.idTransaccion}"></td>
+
+                        <td th:text="${#temporals.format(c.fecha,'dd/MM/yyyy HH:mm')}"></td>
+
+                        <td th:text="${c.conductor}"></td>
+
+                        <td th:text="${c.placa}"></td>
+
+                        <td th:text="${c.estacion}"></td>
+
+                        <td th:text="${c.combustible}"></td>
+
+                        <td th:text="${c.litrosCargados}"></td>
+
+                        <td th:text="${c.montoTotal != null ? c.montoTotal : '-'}"></td>
+
+                        <td>
+                            <span class="estado"
+                                  th:classappend="${c.estadoValidacion}"
+                                  th:text="${c.estadoValidacion}">
+                            </span>
+                        </td>
+
+                        <td>
+                            <a class="btn btn-azul"
+                               th:href="@{/cargas/detalle/{id}(id=${c.idTransaccion})}">
+                                Ver
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(cargas)}">
+                        <td colspan="10" class="sin-resultados">
+                            No se encontraron transacciones con los filtros seleccionados.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- NAVEGACIÓN ENTRE PÁGINAS -->
+        <div class="paginacion">
+
+            <a th:if="${hayAnterior}"
+               class="btn btn-azul"
+               th:href="@{/cargas(
+                   pagina=${paginaActual - 1},
+                   tamanio=${tamanio},
+                   busqueda=${busqueda},
+                   fechaDesde=${fechaDesde},
+                   fechaHasta=${fechaHasta},
+                   estado=${estado}
+               )}">
+                ← Anterior
+            </a>
+
+            <span th:unless="${hayAnterior}"
+                  class="btn btn-deshabilitado">
+                ← Anterior
+            </span>
+
+            <span class="pagina-info">
+                Página
+                <strong th:text="${paginaActual + 1}">1</strong>
+                de
+                <strong th:text="${totalPaginas}">1</strong>
+            </span>
+
+            <a th:if="${haySiguiente}"
+               class="btn btn-azul"
+               th:href="@{/cargas(
+                   pagina=${paginaActual + 1},
+                   tamanio=${tamanio},
+                   busqueda=${busqueda},
+                   fechaDesde=${fechaDesde},
+                   fechaHasta=${fechaHasta},
+                   estado=${estado}
+               )}">
+                Siguiente →
+            </a>
+
+            <span th:unless="${haySiguiente}"
+                  class="btn btn-deshabilitado">
+                Siguiente →
+            </span>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

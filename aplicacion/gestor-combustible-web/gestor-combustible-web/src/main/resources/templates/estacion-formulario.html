@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estación de servicio | Gestor de Combustible</title>
+
+    <style>
+        :root {
+            --fondo: #111827;
+            --panel: #222b3d;
+            --panel-secundario: #1e293b;
+            --borde: #374151;
+            --texto: #f1f5f9;
+            --texto-secundario: #94a3b8;
+            --verde: #159765;
+            --verde-hover: #1db77a;
+            --rojo: #dc6464;
+        }
+
+        .estacion-page {
+            min-height: calc(100vh - 78px);
+            background: var(--fondo);
+            padding: 35px;
+            color: var(--texto);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .estacion-contenedor {
+            max-width: 1050px;
+            margin: auto;
+        }
+
+        .estacion-encabezado {
+            margin-bottom: 28px;
+        }
+
+        .estacion-encabezado h1 {
+            font-size: 27px;
+            font-weight: 750;
+            margin: 0 0 8px;
+            color: var(--texto);
+        }
+
+        .estacion-encabezado p {
+            color: var(--texto-secundario);
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .estacion-panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,.12);
+        }
+
+        .estacion-panel-header {
+            padding: 21px 25px;
+            border-bottom: 1px solid var(--borde);
+            background: var(--panel-secundario);
+        }
+
+        .estacion-panel-header h2 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--texto);
+        }
+
+        .estacion-panel-body {
+            padding: 28px;
+        }
+
+        .estacion-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 23px;
+        }
+
+        .campo-estacion {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .campo-estacion.completo {
+            grid-column: 1 / -1;
+        }
+
+        .campo-estacion label {
+            font-size: 13px;
+            font-weight: 650;
+            color: #e2e8f0;
+        }
+
+        .obligatorio {
+            color: #f87171;
+        }
+
+        .campo-estacion input,
+        .campo-estacion select {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 45px;
+            padding: 11px 13px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            outline: none;
+            background: #151d2d;
+            color: #f1f5f9;
+            font-family: inherit;
+            font-size: 14px;
+            transition: .2s;
+        }
+
+        .campo-estacion input::placeholder {
+            color: #78869b;
+        }
+
+        .campo-estacion select {
+            cursor: pointer;
+        }
+
+        .campo-estacion input:focus,
+        .campo-estacion select:focus {
+            border-color: var(--verde-hover);
+            box-shadow: 0 0 0 3px rgba(29,183,122,.13);
+        }
+
+        .campo-ayuda {
+            color: var(--texto-secundario);
+            font-size: 11px;
+        }
+
+        .estacion-separador {
+            border: 0;
+            border-top: 1px solid var(--borde);
+            margin: 28px 0 22px;
+        }
+
+        .estacion-botones {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .btn-estacion {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            min-height: 43px;
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .btn-cancelar {
+            color: #cbd5e1;
+            background: transparent;
+            border: 1px solid #64748b;
+        }
+
+        .btn-cancelar:hover {
+            background: #334155;
+            color: white;
+        }
+
+        .btn-guardar {
+            color: white;
+            background: var(--verde);
+            border: 1px solid var(--verde);
+        }
+
+        .btn-guardar:hover {
+            background: var(--verde-hover);
+            border-color: var(--verde-hover);
+        }
+
+        .estacion-alerta {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 13px;
+        }
+
+        .estacion-alerta-error {
+            background: #451f29;
+            border: 1px solid #873c4b;
+            color: #fecaca;
+        }
+
+        @media(max-width: 650px) {
+            .estacion-page {
+                padding: 20px 14px;
+            }
+
+            .estacion-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .campo-estacion.completo {
+                grid-column: auto;
+            }
+
+            .estacion-panel-body {
+                padding: 20px;
+            }
+
+            .estacion-botones {
+                flex-direction: column-reverse;
+            }
+
+            .btn-estacion {
+                width: 100%;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div th:replace="~{layout :: menuPrincipal}"></div>
+
+<main class="estacion-page">
+
+    <div class="estacion-contenedor">
+
+        <!-- ENCABEZADO -->
+        <header class="estacion-encabezado">
+
+            <h1 th:text="${estacion.idEstacion == null
+                ? 'Registrar estación de servicio'
+                : 'Editar estación de servicio'}">
+                Registrar estación de servicio
+            </h1>
+
+            <p>
+                Administra la información y ubicación de las estaciones.
+            </p>
+
+        </header>
+
+        <!-- ERROR -->
+        <div th:if="${error}"
+             class="estacion-alerta estacion-alerta-error"
+             th:text="${error}">
+        </div>
+
+        <!-- FORMULARIO -->
+        <div class="estacion-panel">
+
+            <div class="estacion-panel-header">
+
+                <h2>
+                    ⛽ Información de la estación
+                </h2>
+
+            </div>
+
+            <div class="estacion-panel-body">
+
+                <form th:object="${estacion}"
+                      th:action="${estacion.idEstacion == null}
+                          ? @{/estaciones/guardar}
+                          : @{/estaciones/actualizar}"
+                      method="post">
+
+                    <input type="hidden"
+                           th:field="*{idEstacion}">
+
+                    <div class="estacion-grid">
+
+                        <!-- CÓDIGO ANH -->
+                        <div class="campo-estacion">
+
+                            <label for="codigoAnh">
+                                Código ANH
+                                <span class="obligatorio">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="codigoAnh"
+                                   th:field="*{codigoAnh}"
+                                   maxlength="50"
+                                   placeholder="Ej. ANH-CBBA-001"
+                                   required>
+
+                            <span class="campo-ayuda">
+                                Código único de identificación de la estación.
+                            </span>
+
+                        </div>
+
+                        <!-- NOMBRE -->
+                        <div class="campo-estacion">
+
+                            <label for="nombre">
+                                Nombre de la estación
+                                <span class="obligatorio">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="nombre"
+                                   th:field="*{nombre}"
+                                   maxlength="150"
+                                   placeholder="Nombre de la estación"
+                                   required>
+
+                        </div>
+
+                        <!-- DEPARTAMENTO -->
+                        <div class="campo-estacion">
+
+                            <label for="departamento">
+                                Departamento
+                                <span class="obligatorio">*</span>
+                            </label>
+
+                            <select id="departamento"
+                                    th:field="*{departamento}"
+                                    required>
+
+                                <option value="">
+                                    Seleccionar departamento
+                                </option>
+
+                                <option value="Beni">Beni</option>
+                                <option value="Chuquisaca">Chuquisaca</option>
+                                <option value="Cochabamba">Cochabamba</option>
+                                <option value="La Paz">La Paz</option>
+                                <option value="Oruro">Oruro</option>
+                                <option value="Pando">Pando</option>
+                                <option value="Potosí">Potosí</option>
+                                <option value="Santa Cruz">Santa Cruz</option>
+                                <option value="Tarija">Tarija</option>
+
+                            </select>
+
+                        </div>
+
+                        <!-- LOCALIDAD -->
+                        <div class="campo-estacion">
+
+                            <label for="localidad">
+                                Localidad
+                                <span class="obligatorio">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="localidad"
+                                   th:field="*{localidad}"
+                                   maxlength="150"
+                                   placeholder="Ciudad o municipio"
+                                   required>
+
+                        </div>
+
+                        <!-- UBICACIÓN -->
+                        <div class="campo-estacion completo">
+
+                            <label for="ubicacionGeo">
+                                Ubicación geográfica
+                            </label>
+
+                            <input type="text"
+                                   id="ubicacionGeo"
+                                   th:field="*{ubicacionGeo}"
+                                   placeholder="Referencia o descripción de ubicación">
+
+                        </div>
+
+                        <!-- LATITUD -->
+                        <div class="campo-estacion">
+
+                            <label for="latitud">
+                                Latitud
+                            </label>
+
+                            <input type="number"
+                                   id="latitud"
+                                   th:field="*{latitud}"
+                                   step="any"
+                                   min="-90"
+                                   max="90"
+                                   placeholder="Ej. -17.3935">
+
+                            <span class="campo-ayuda">
+                                Rango permitido: -90 a 90.
+                            </span>
+
+                        </div>
+
+                        <!-- LONGITUD -->
+                        <div class="campo-estacion">
+
+                            <label for="longitud">
+                                Longitud
+                            </label>
+
+                            <input type="number"
+                                   id="longitud"
+                                   th:field="*{longitud}"
+                                   step="any"
+                                   min="-180"
+                                   max="180"
+                                   placeholder="Ej. -66.1570">
+
+                            <span class="campo-ayuda">
+                                Rango permitido: -180 a 180.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <hr class="estacion-separador">
+
+                    <!-- BOTONES -->
+                    <div class="estacion-botones">
+
+                        <a th:href="@{/estaciones}"
+                           class="btn-estacion btn-cancelar">
+                            ← Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="btn-estacion btn-guardar">
+
+                            ✓
+
+                            <span th:text="${estacion.idEstacion == null}
+                                ? 'Registrar estación'
+                                : 'Guardar cambios'">
+                                Registrar estación
+                            </span>
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

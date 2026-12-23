@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asignación de Conductores | Gestor de Combustible</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #141827;
+            color: #edf1f7;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .card {
+            background: #252d3e;
+            border: 1px solid #39445a;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        h1, h2 {
+            margin-top: 0;
+        }
+
+        .subtitle {
+            color: #aab6c9;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #46536b;
+            border-radius: 8px;
+            background: #151c2c;
+            color: white;
+            font-size: 15px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #399568;
+        }
+
+        .search-box {
+            margin-bottom: 9px;
+        }
+
+        .search-help {
+            display: block;
+            color: #aab6c9;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        button, .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 13px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #399568;
+            color: white;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .back {
+            background: #46536b;
+            margin-left: 8px;
+        }
+
+        button:hover, .back:hover {
+            opacity: .88;
+        }
+
+        .success {
+            padding: 14px;
+            background: #145b3b;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            padding: 14px;
+            background: #792c2c;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #3b465a;
+            text-align: left;
+        }
+
+        th {
+            color: #aebbd0;
+            background: #1d2637;
+        }
+
+        .vigente {
+            color: #79dda4;
+            font-weight: bold;
+        }
+
+        .vencido, .revocado {
+            color: #f0a0a0;
+            font-weight: bold;
+        }
+
+        @media(max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="card">
+        <h1>Asignación de Conductores</h1>
+
+        <p class="subtitle">
+            Asocia conductores registrados con vehículos activos.
+            Las asignaciones vigentes estarán disponibles para registrar cargas.
+        </p>
+
+        <div class="success"
+             th:if="${mensaje}"
+             th:text="${mensaje}">
+        </div>
+
+        <div class="error"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
+
+        <h2>Nueva asignación</h2>
+
+        <form th:action="@{/asignaciones/guardar}"
+              th:object="${asignacion}"
+              method="post">
+
+            <!-- Protección CSRF de Spring Security -->
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <div class="form-grid">
+
+                <!-- BUSCAR CONDUCTOR -->
+                <div>
+                    <label for="buscarConductor">
+                        Buscar conductor
+                    </label>
+
+                    <input type="text"
+                           id="buscarConductor"
+                           class="search-box"
+                           placeholder="Nombre o número de carnet..."
+                           autocomplete="off"
+                           oninput="filtrarOpciones('buscarConductor', 'idConductor')">
+
+                    <select id="idConductor"
+                            th:field="*{idConductor}"
+                            required>
+
+                        <option value="">
+                            Seleccione un conductor
+                        </option>
+
+                        <option th:each="c : ${conductores}"
+                                th:value="${c.ID_CONDUCTOR}"
+                                th:text="${c.NOMBRE_COMPLETO + ' - CI: ' + c.CI_DNI}">
+                        </option>
+                    </select>
+
+                    <small class="search-help">
+                        Busca por nombre o número de carnet.
+                    </small>
+                </div>
+
+                <!-- BUSCAR VEHÍCULO -->
+                <div>
+                    <label for="buscarVehiculo">
+                        Buscar vehículo
+                    </label>
+
+                    <input type="text"
+                           id="buscarVehiculo"
+                           class="search-box"
+                           placeholder="Número de placa..."
+                           autocomplete="off"
+                           oninput="filtrarOpciones('buscarVehiculo', 'idVehiculo')">
+
+                    <select id="idVehiculo"
+                            th:field="*{idVehiculo}"
+                            required>
+
+                        <option value="">
+                            Seleccione un vehículo
+                        </option>
+
+                        <option th:each="v : ${vehiculos}"
+                                th:value="${v.ID_VEHICULO}"
+                                th:text="${v.PLACA + ' - ' + v.MARCA + ' ' + v.MODELO}">
+                        </option>
+                    </select>
+
+                    <small class="search-help">
+                        Busca por placa, marca o modelo.
+                    </small>
+                </div>
+
+                <!-- FECHA DE ASIGNACIÓN -->
+                <div>
+                    <label for="fechaAsignacion">
+                        Fecha de asignación
+                    </label>
+
+                    <input type="date"
+                           id="fechaAsignacion"
+                           th:field="*{fechaAsignacion}"
+                           required>
+                </div>
+
+                <!-- FECHA FIN -->
+                <div>
+                    <label for="fechaFin">
+                        Fecha de finalización (opcional)
+                    </label>
+
+                    <input type="date"
+                           id="fechaFin"
+                           th:field="*{fechaFin}">
+                </div>
+
+            </div>
+
+            <button type="submit">
+                Registrar asignación
+            </button>
+
+            <a class="back" th:href="@{/dashboard}">
+                Volver al inicio
+            </a>
+
+        </form>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="card">
+        <h2>Historial de asignaciones</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Conductor</th>
+                        <th>Vehículo</th>
+                        <th>Fecha asignación</th>
+                        <th>Fecha fin</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="a : ${asignaciones}">
+                        <td th:text="${a.idAsignacion}"></td>
+
+                        <td th:text="${a.nombreConductor}"></td>
+
+                        <td th:text="${a.placa}"></td>
+
+                        <td th:text="${a.fechaAsignacion}"></td>
+
+                        <td th:text="${a.fechaFin != null
+                            ? a.fechaFin : 'Sin fecha de fin'}">
+                        </td>
+
+                        <td th:text="${a.estadoPermiso}"
+                            th:classappend="${a.estadoPermiso == 'VIGENTE'}
+                            ? 'vigente' : 'vencido'">
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(asignaciones)}">
+                        <td colspan="6">
+                            No hay asignaciones registradas.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- BUSCADOR DINÁMICO -->
+<script>
+    function filtrarOpciones(idBusqueda, idSelect) {
+
+        const texto = document.getElementById(idBusqueda)
+                .value
+                .toLowerCase()
+                .trim();
+
+        const select = document.getElementById(idSelect);
+        const opciones = select.options;
+
+        for (let i = 0; i < opciones.length; i++) {
+
+            const opcion = opciones[i];
+
+            if (i === 0) {
+                opcion.hidden = false;
+                continue;
+            }
+
+            const contenido = opcion.textContent.toLowerCase();
+
+            opcion.hidden = !contenido.includes(texto);
+        }
+
+        if (select.selectedIndex > 0 &&
+            select.options[select.selectedIndex].hidden) {
+
+            select.selectedIndex = 0;
+        }
+    }
+</script>
+
+</body>
+</html>

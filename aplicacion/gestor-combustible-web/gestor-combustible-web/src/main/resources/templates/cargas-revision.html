@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Revisión de cargas</title>
+    <style>
+        body { background:#0f172a; color:#f1f5f9; font-family:"Segoe UI",Arial,sans-serif; }
+        .contenedor { width:min(100% - 35px,1400px); margin:30px auto; }
+        .panel { background:#1e293b; border:1px solid #334155; border-radius:14px; padding:22px; }
+        .tabla-wrap { overflow-x:auto; }
+        table { width:100%; min-width:900px; border-collapse:collapse; }
+        th { background:#111827; color:#94a3b8; text-align:left; }
+        th,td { padding:13px 10px; border-bottom:1px solid #334155; font-size:13px; }
+        .btn { padding:8px 12px; border:0; border-radius:6px; color:white; cursor:pointer; }
+        .aprobar { background:#159765; } .rechazar { background:#dc2626; }
+        input { background:#111827; color:white; border:1px solid #475569; border-radius:6px; padding:8px; width:150px; }
+        .mensaje { padding:12px; border-radius:8px; margin-bottom:15px; }
+        .ok { background:#14532d; color:#86efac; }
+        .error { background:#7f1d1d; color:#fecaca; }
+        form { display:inline-flex; gap:5px; align-items:center; }
+    </style>
+</head>
+<body>
+<div th:replace="~{layout :: menuPrincipal}"></div>
+
+<main class="contenedor">
+    <div th:if="${mensaje}" class="mensaje ok" th:text="${mensaje}"></div>
+    <div th:if="${error}" class="mensaje error" th:text="${error}"></div>
+
+    <section class="panel">
+        <h1>Revisión de cargas observadas</h1>
+        <p style="color:#94a3b8;">
+            Aprueba una carga para activar el descuento del inventario en Oracle,
+            o recházala indicando el motivo.
+        </p>
+
+        <div class="tabla-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th><th>Fecha</th><th>Conductor</th>
+                        <th>Vehículo</th><th>Estación</th><th>Combustible</th>
+                        <th>Litros</th><th>Observación</th><th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="c : ${cargas}">
+                        <td th:text="${c.idTransaccion}"></td>
+                        <td th:text="${#temporals.format(c.fecha,'dd/MM/yyyy HH:mm')}"></td>
+                        <td th:text="${c.conductor}"></td>
+                        <td th:text="${c.placa}"></td>
+                        <td th:text="${c.estacion}"></td>
+                        <td th:text="${c.combustible}"></td>
+                        <td th:text="${c.litrosCargados}"></td>
+                        <td th:text="${c.observacion}"></td>
+                        <td>
+                            <form th:action="@{/cargas/aprobar/{id}(id=${c.idTransaccion})}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Confirmas la aprobación? Oracle descontará el inventario.');">
+                                <button class="btn aprobar" type="submit">Aprobar</button>
+                            </form>
+
+                            <form th:action="@{/cargas/rechazar/{id}(id=${c.idTransaccion})}"
+                                  method="post"
+                                  onsubmit="return confirm('¿Confirmas el rechazo?');">
+                                <input type="text" name="motivo" maxlength="255"
+                                       placeholder="Motivo" required>
+                                <button class="btn rechazar" type="submit">Rechazar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(cargas)}">
+                        <td colspan="9" style="text-align:center;color:#94a3b8;">
+                            No hay cargas pendientes de revisión.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <a th:href="@{/cargas}" style="display:inline-block;margin-top:18px;color:#60a5fa;">
+            Volver a Gestión de Cargas
+        </a>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,566 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reporte de Cargas | Gestor de Combustible</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 1450px;
+            margin: auto;
+            padding: 28px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 18px;
+            color: #f8fafc;
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .campo label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        .campo input,
+        .campo select {
+            width: 100%;
+            padding: 11px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            color: #f8fafc;
+            border-radius: 7px;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 17px;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .btn-buscar {
+            background: #15803d;
+        }
+
+        .btn-limpiar {
+            background: #475569;
+        }
+
+        .btn-volver {
+            background: #334155;
+        }
+
+        .indicadores {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .indicador {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .indicador span {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .indicador h3 {
+            color: #f8fafc;
+            font-size: 25px;
+            margin: 10px 0 0;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1050px;
+        }
+
+        th {
+            background: #0f172a;
+            color: #cbd5e1;
+            padding: 13px;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #334155;
+            font-size: 13px;
+        }
+
+        tr:hover {
+            background: #263449;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .valida {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .rechazada {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .observada {
+            background: #78350f;
+            color: #fde68a;
+        }
+
+        .paginacion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mensaje {
+            background: #7f1d1d;
+            color: #fecaca;
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 18px;
+        }
+
+        .sin-resultados {
+            text-align: center;
+            color: #94a3b8;
+            padding: 25px;
+        }
+
+        @media (max-width: 850px) {
+            .filtros,
+            .indicadores {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 550px) {
+            .filtros,
+            .indicadores {
+                grid-template-columns: 1fr;
+            }
+
+            .contenedor {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div th:replace="~{layout :: menuPrincipal}"></div>
+
+    <main class="contenedor">
+
+        <h1 th:text="${titulo}">
+            Reporte de cargas
+        </h1>
+
+        <p class="subtitulo">
+            Consulta y analiza las transacciones de combustible
+            registradas en el sistema.
+        </p>
+
+        <div class="mensaje"
+             th:if="${error}"
+             th:text="${error}">
+        </div>
+
+        <!-- FILTROS -->
+
+        <section class="panel">
+
+            <h2>Filtros de búsqueda</h2>
+
+            <form method="get" th:action="@{/reportes/cargas}">
+
+                <div class="filtros">
+
+                    <div class="campo">
+                        <label>Fecha inicial</label>
+                        <input type="date"
+                               name="fechaDesde"
+                               th:value="${fechaDesde}">
+                    </div>
+
+                    <div class="campo">
+                        <label>Fecha final</label>
+                        <input type="date"
+                               name="fechaHasta"
+                               th:value="${fechaHasta}">
+                    </div>
+
+                    <div class="campo">
+                        <label>Departamento</label>
+                        <select name="departamento">
+                            <option value="">Todos los departamentos</option>
+
+                            <option th:each="d : ${departamentos}"
+                                    th:value="${d}"
+                                    th:text="${d}"
+                                    th:selected="${d == departamento}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label>Estación de servicio</label>
+                        <select name="idEstacion">
+                            <option value="">Todas las estaciones</option>
+
+                            <option th:each="e : ${estaciones}"
+                                    th:value="${e.idEstacion}"
+                                    th:text="${e.nombre}"
+                                    th:selected="${idEstacion != null
+                                        and idEstacion == e.idEstacion}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label>Tipo de combustible</label>
+                        <select name="idTipoCombustible">
+                            <option value="">Todos los combustibles</option>
+
+                            <option th:each="c : ${tiposCombustible}"
+                                    th:value="${c.idTipoCombustible}"
+                                    th:text="${c.nombre}"
+                                    th:selected="${idTipoCombustible != null
+                                        and idTipoCombustible == c.idTipoCombustible}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="campo">
+                        <label>Estado de validación</label>
+                        <select name="estado">
+
+                            <option value="TODOS"
+                                    th:selected="${estado == 'TODOS'}">
+                                Todos
+                            </option>
+
+                            <option value="VALIDA"
+                                    th:selected="${estado == 'VALIDA'}">
+                                Válidas
+                            </option>
+
+                            <option value="RECHAZADA"
+                                    th:selected="${estado == 'RECHAZADA'}">
+                                Rechazadas
+                            </option>
+
+                            <option value="OBSERVADA"
+                                    th:selected="${estado == 'OBSERVADA'}">
+                                Observadas
+                            </option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <input type="hidden" name="pagina" value="0">
+
+                <div class="acciones">
+
+                    <button type="submit" class="btn btn-buscar">
+                        Consultar reporte
+                    </button>
+
+                    <a th:href="@{/reportes/cargas}"
+                       class="btn btn-limpiar">
+                        Limpiar filtros
+                    </a>
+
+                    <a th:href="@{/reportes}"
+                       class="btn btn-volver">
+                        Volver a reportes
+                    </a>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- INDICADORES -->
+
+        <section class="indicadores" th:if="${resumen != null}">
+
+            <article class="indicador">
+                <span>Total de cargas</span>
+
+                <h3 th:text="${resumen.totalCargas}">
+                    0
+                </h3>
+            </article>
+
+            <article class="indicador">
+                <span>Total de litros cargados</span>
+
+                <h3>
+                    <span th:text="${#numbers.formatDecimal(
+                        resumen.totalLitros, 1, 2)}">
+                        0.00
+                    </span>
+                    L
+                </h3>
+            </article>
+
+            <article class="indicador">
+                <span>Monto total registrado</span>
+
+                <h3>
+                    Bs.
+                    <span th:text="${#numbers.formatDecimal(
+                        resumen.montoTotal, 1, 2)}">
+                        0.00
+                    </span>
+                </h3>
+            </article>
+
+            <article class="indicador">
+                <span>Cargas válidas</span>
+
+                <h3 th:text="${resumen.cargasValidas}">
+                    0
+                </h3>
+            </article>
+
+            <article class="indicador">
+                <span>Cargas rechazadas</span>
+
+                <h3 th:text="${resumen.cargasRechazadas}">
+                    0
+                </h3>
+            </article>
+
+            <article class="indicador">
+                <span>Cargas observadas</span>
+
+                <h3 th:text="${resumen.cargasObservadas}">
+                    0
+                </h3>
+            </article>
+
+        </section>
+
+        <!-- TABLA -->
+
+        <section class="panel">
+
+            <h2>Detalle de cargas</h2>
+
+            <p class="subtitulo">
+                Registros encontrados:
+                <strong th:text="${totalResultados}">0</strong>
+            </p>
+
+            <div class="tabla-contenedor">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Conductor</th>
+                            <th>Placa</th>
+                            <th>Estación</th>
+                            <th>Combustible</th>
+                            <th>Litros</th>
+                            <th>Monto (Bs.)</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="c : ${cargas}">
+
+                            <td th:text="${c.idTransaccion}"></td>
+
+                            <td th:text="${#temporals.format(
+                                c.fecha, 'dd/MM/yyyy HH:mm')}">
+                            </td>
+
+                            <td th:text="${c.conductor}"></td>
+
+                            <td th:text="${c.placa}"></td>
+
+                            <td th:text="${c.estacion}"></td>
+
+                            <td th:text="${c.combustible}"></td>
+
+                            <td th:text="${#numbers.formatDecimal(
+                                c.litrosCargados, 1, 2)}">
+                            </td>
+
+                            <td th:text="${c.montoTotal == null
+                                ? '0.00'
+                                : #numbers.formatDecimal(
+                                    c.montoTotal, 1, 2)}">
+                            </td>
+
+                            <td>
+
+                                <span class="estado valida"
+                                      th:if="${c.estadoValidacion == 'VALIDA'}">
+                                    VÁLIDA
+                                </span>
+
+                                <span class="estado rechazada"
+                                      th:if="${c.estadoValidacion == 'RECHAZADA'}">
+                                    RECHAZADA
+                                </span>
+
+                                <span class="estado observada"
+                                      th:if="${c.estadoValidacion == 'OBSERVADA'}">
+                                    OBSERVADA
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(cargas)}">
+                            <td colspan="9" class="sin-resultados">
+                                No se encontraron cargas con los filtros seleccionados.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- PAGINACIÓN -->
+
+            <div class="paginacion">
+
+                <span>
+                    Página
+                    <strong th:text="${paginaActual + 1}">1</strong>
+                    de
+                    <strong th:text="${totalPaginas}">1</strong>
+                </span>
+
+                <div class="acciones">
+
+                    <a class="btn btn-limpiar"
+                       th:if="${hayAnterior}"
+                       th:href="@{/reportes/cargas(
+                            pagina=${paginaActual - 1},
+                            tamanio=${tamanio},
+                            fechaDesde=${fechaDesde},
+                            fechaHasta=${fechaHasta},
+                            departamento=${departamento},
+                            idEstacion=${idEstacion},
+                            idTipoCombustible=${idTipoCombustible},
+                            estado=${estado})}">
+                        Anterior
+                    </a>
+
+                    <a class="btn btn-buscar"
+                       th:if="${haySiguiente}"
+                       th:href="@{/reportes/cargas(
+                            pagina=${paginaActual + 1},
+                            tamanio=${tamanio},
+                            fechaDesde=${fechaDesde},
+                            fechaHasta=${fechaHasta},
+                            departamento=${departamento},
+                            idEstacion=${idEstacion},
+                            idTipoCombustible=${idTipoCombustible},
+                            estado=${estado})}">
+                        Siguiente
+                    </a>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

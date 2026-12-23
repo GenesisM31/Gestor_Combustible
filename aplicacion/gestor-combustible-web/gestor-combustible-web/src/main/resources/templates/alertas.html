@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Alertas</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+            color: #f8fafc;
+        }
+
+        .subtitulo {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tarjeta {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .tarjeta small {
+            color: #94a3b8;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .tarjeta strong {
+            font-size: 27px;
+            color: #f8fafc;
+        }
+
+        .criticas strong {
+            color: #f87171;
+        }
+
+        .pendientes strong {
+            color: #fbbf24;
+        }
+
+        .resueltas strong {
+            color: #4ade80;
+        }
+
+        .filtros {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 22px;
+        }
+
+        .filtros h3 {
+            margin-top: 0;
+        }
+
+        .formulario-filtros {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        label {
+            display: block;
+            color: #cbd5e1;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #475569;
+            border-radius: 7px;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        button, .boton {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-filtrar {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-limpiar {
+            background: #475569;
+            color: white;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1100px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #334155;
+            text-align: left;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        th {
+            background: #263449;
+            color: #cbd5e1;
+        }
+
+        tr:hover td {
+            background: #263449;
+        }
+
+        .etiqueta {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .nivel-CRITICO {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .nivel-ALTO {
+            background: #7c2d12;
+            color: #fed7aa;
+        }
+
+        .nivel-MEDIO {
+            background: #713f12;
+            color: #fef08a;
+        }
+
+        .nivel-BAJO {
+            background: #164e63;
+            color: #a5f3fc;
+        }
+
+        .estado-PENDIENTE {
+            background: #713f12;
+            color: #fde68a;
+        }
+
+        .estado-EN_ATENCION {
+            background: #1e40af;
+            color: #bfdbfe;
+        }
+
+        .estado-RESUELTA {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .estado-DESCARTADA {
+            background: #475569;
+            color: #e2e8f0;
+        }
+
+        .acciones {
+            min-width: 180px;
+        }
+
+        .acciones form {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .acciones select {
+            min-width: 115px;
+            padding: 7px;
+            font-size: 12px;
+        }
+
+        .btn-guardar {
+            background: #16a34a;
+            color: white;
+            padding: 8px 10px;
+        }
+
+        .mensaje {
+            padding: 13px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+
+        .exito {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .sin-datos {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #4ade80;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="contenedor">
+
+  <a class="volver" th:href="@{/dashboard}">
+    ← Volver al Panel de Control
+</a>
+
+    <h1>Gestión de Alertas</h1>
+    <p class="subtitulo">
+        Supervisión y seguimiento de alertas generadas por incumplimientos.
+    </p>
+
+    <div th:if="${mensajeExito}" class="mensaje exito"
+         th:text="${mensajeExito}"></div>
+
+    <div th:if="${mensajeError}" class="mensaje error"
+         th:text="${mensajeError}"></div>
+
+    <section class="resumen">
+
+        <div class="tarjeta">
+            <small>Total de alertas</small>
+            <strong th:text="${total}">0</strong>
+        </div>
+
+        <div class="tarjeta pendientes">
+            <small>Pendientes</small>
+            <strong th:text="${pendientes}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <small>En atención</small>
+            <strong th:text="${enAtencion}">0</strong>
+        </div>
+
+        <div class="tarjeta resueltas">
+            <small>Resueltas</small>
+            <strong th:text="${resueltas}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <small>Descartadas</small>
+            <strong th:text="${descartadas}">0</strong>
+        </div>
+
+        <div class="tarjeta criticas">
+            <small>Nivel crítico</small>
+            <strong th:text="${criticas}">0</strong>
+        </div>
+
+    </section>
+
+    <section class="filtros">
+
+        <h3>Filtrar alertas</h3>
+
+        <form method="get"
+              th:action="@{/alertas}"
+              class="formulario-filtros">
+
+            <div>
+                <label>Tipo de alerta</label>
+                <select name="tipo">
+                    <option value="">Todos los tipos</option>
+                    <option th:each="t : ${tipos}"
+                            th:value="${t}"
+                            th:text="${t}"
+                            th:selected="${t == tipoSeleccionado}">
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Nivel</label>
+                <select name="nivel">
+                    <option value="">Todos</option>
+                    <option value="CRITICO"
+                            th:selected="${nivelSeleccionado == 'CRITICO'}">
+                        Crítico
+                    </option>
+                    <option value="ALTO"
+                            th:selected="${nivelSeleccionado == 'ALTO'}">
+                        Alto
+                    </option>
+                    <option value="MEDIO"
+                            th:selected="${nivelSeleccionado == 'MEDIO'}">
+                        Medio
+                    </option>
+                    <option value="BAJO"
+                            th:selected="${nivelSeleccionado == 'BAJO'}">
+                        Bajo
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Estado de atención</label>
+                <select name="estado">
+                    <option value="">Todos</option>
+                    <option value="PENDIENTE"
+                            th:selected="${estadoSeleccionado == 'PENDIENTE'}">
+                        Pendiente
+                    </option>
+                    <option value="EN_ATENCION"
+                            th:selected="${estadoSeleccionado == 'EN_ATENCION'}">
+                        En atención
+                    </option>
+                    <option value="RESUELTA"
+                            th:selected="${estadoSeleccionado == 'RESUELTA'}">
+                        Resuelta
+                    </option>
+                    <option value="DESCARTADA"
+                            th:selected="${estadoSeleccionado == 'DESCARTADA'}">
+                        Descartada
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Desde</label>
+                <input type="date" name="desde"
+                       th:value="${desde}">
+            </div>
+
+            <div>
+                <label>Hasta</label>
+                <input type="date" name="hasta"
+                       th:value="${hasta}">
+            </div>
+
+            <div>
+                <button type="submit" class="btn-filtrar">
+                    Filtrar
+                </button>
+                <a th:href="@{/alertas}" class="boton btn-limpiar">
+                    Limpiar
+                </a>
+            </div>
+
+        </form>
+    </section>
+
+    <div class="tabla-contenedor">
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Tipo de alerta</th>
+                <th>Nivel</th>
+                <th>Regla</th>
+                <th>Incumplimiento</th>
+                <th>Estado incumplimiento</th>
+                <th>Estado atención</th>
+                <th>Fecha atención</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="a : ${alertas}">
+
+                <td th:text="${a.idAlerta}"></td>
+
+                <td th:text="${#temporals.format(a.fecha,
+                    'dd/MM/yyyy HH:mm')}"></td>
+
+                <td>
+                    <strong th:text="${a.tipoAlerta}"></strong>
+                    <div style="color:#94a3b8; margin-top:5px;"
+                         th:text="${a.descripcion}">
+                    </div>
+                </td>
+
+                <td>
+                    <span class="etiqueta"
+                          th:classappend="${' nivel-' + a.nivel}"
+                          th:text="${a.nivel}">
+                    </span>
+                </td>
+
+                <td th:text="${a.nombreRegla}"></td>
+
+                <td>
+                    <span th:text="${'INC-' + a.idIncumplimiento}"></span>
+                    <div style="color:#94a3b8; margin-top:5px;"
+                         th:text="${a.descripcionIncumplimiento}">
+                    </div>
+                </td>
+
+                <td th:text="${a.estadoIncumplimiento}"></td>
+
+                <td>
+                    <span class="etiqueta"
+                          th:classappend="${' estado-' + a.estadoAtencion}"
+                          th:text="${a.estadoAtencion}">
+                    </span>
+                </td>
+
+                <td>
+                    <span th:if="${a.fechaAtencion != null}"
+                          th:text="${#temporals.format(a.fechaAtencion,
+                          'dd/MM/yyyy HH:mm')}"></span>
+                    <span th:if="${a.fechaAtencion == null}">—</span>
+                </td>
+
+                <td class="acciones">
+                    <a th:href="@{/alertas/detalle/{id}(id=${a.idAlerta})}"
+   class="boton"
+   style="background:#2563eb; color:white;">
+    Ver detalle
+</a>
+                    <form method="post"
+                          th:action="@{/alertas/estado/{id}(id=${a.idAlerta})}">
+
+                        <select name="estado" required>
+                            <option value="PENDIENTE"
+                                    th:selected="${a.estadoAtencion == 'PENDIENTE'}">
+                                Pendiente
+                            </option>
+                            <option value="EN_ATENCION"
+                                    th:selected="${a.estadoAtencion == 'EN_ATENCION'}">
+                                En atención
+                            </option>
+                            <option value="RESUELTA"
+                                    th:selected="${a.estadoAtencion == 'RESUELTA'}">
+                                Resuelta
+                            </option>
+                            <option value="DESCARTADA"
+                                    th:selected="${a.estadoAtencion == 'DESCARTADA'}">
+                                Descartada
+                            </option>
+                        </select>
+
+                        <button type="submit" class="btn-guardar">
+                            Guardar
+                        </button>
+
+                    </form>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(alertas)}">
+                <td colspan="10" class="sin-datos">
+                    No se encontraron alertas con los filtros seleccionados.
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+</body>
+</html>

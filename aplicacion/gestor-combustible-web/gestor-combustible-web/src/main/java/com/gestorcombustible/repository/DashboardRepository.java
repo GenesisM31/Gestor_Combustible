@@ -17,6 +17,7 @@ public class DashboardRepository {
 
     // Obtener los departamentos registrados
     public List<String> obtenerDepartamentos() {
+        
 
         String sql = """
             SELECT DISTINCT DEPARTAMENTO
@@ -27,6 +28,23 @@ public class DashboardRepository {
 
         return jdbcTemplate.queryForList(sql, String.class);
     }
+    // Obtener consumo total de combustible por departamento
+public List<Map<String, Object>> obtenerConsumoPorDepartamento() {
+
+    String sql = """
+        SELECT
+            es.DEPARTAMENTO,
+            NVL(SUM(tc.LITROS_CARGADOS), 0) AS TOTAL_LITROS
+        FROM COMB_OWNER.ESTACION_SERVICIO es
+        LEFT JOIN COMB_OWNER.TRANSACCION_CARGA tc
+            ON es.ID_ESTACION = tc.ID_ESTACION
+        WHERE es.DEPARTAMENTO IS NOT NULL
+        GROUP BY es.DEPARTAMENTO
+        ORDER BY TOTAL_LITROS DESC
+        """;
+
+    return jdbcTemplate.queryForList(sql);
+}
 
     // Obtener indicadores generales
     public Map<String, Object> obtenerResumen(String departamento) {

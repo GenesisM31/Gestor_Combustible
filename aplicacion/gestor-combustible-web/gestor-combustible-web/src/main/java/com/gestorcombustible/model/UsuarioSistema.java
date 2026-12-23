@@ -16,6 +16,7 @@ public class UsuarioSistema {
     private String nombreCompleto;
     private String rol;
     private String estado;
+    private Long idEstacion;
 
     public UsuarioSistema() {
     }
@@ -67,4 +68,11 @@ public class UsuarioSistema {
     public void setEstado(String estado) {
         this.estado = estado;
     }
+    public Long getIdEstacion() {
+    return idEstacion;
+}
+
+public void setIdEstacion(Long idEstacion) {
+    this.idEstacion = idEstacion;
+}
 }

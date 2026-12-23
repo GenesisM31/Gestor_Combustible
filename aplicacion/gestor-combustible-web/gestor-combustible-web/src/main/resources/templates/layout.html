@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<div th:fragment="menuPrincipal">
+
+    <style>
+        :root {
+            --menu-fondo: #111827;
+            --menu-panel: #1e293b;
+            --menu-hover: #26374f;
+            --verde: #159765;
+            --verde-claro: #1db77a;
+            --texto: #f1f5f9;
+            --texto-secundario: #94a3b8;
+            --borde: #334155;
+        }
+
+        .menu-principal {
+            width: 100%;
+            min-height: 78px;
+            padding: 12px 28px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            background: var(--menu-fondo);
+            border-bottom: 1px solid var(--borde);
+            font-family: "Segoe UI", Arial, sans-serif;
+            position: relative;
+            z-index: 100;
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--texto);
+            text-decoration: none;
+            font-size: 17px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .marca-icono {
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: var(--verde);
+            font-size: 23px;
+        }
+
+        .navegacion {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-link,
+        .desplegable summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 14px;
+            border-radius: 9px;
+            color: var(--texto-secundario);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            list-style: none;
+            white-space: nowrap;
+            transition: 0.2s ease;
+        }
+
+        .nav-link:hover,
+        .desplegable summary:hover {
+            color: var(--texto);
+            background: var(--menu-hover);
+        }
+
+        .nav-link.activo {
+            color: white;
+            background: #183b35;
+            border: 1px solid #27634e;
+        }
+
+        .desplegable {
+            position: relative;
+        }
+
+        .desplegable summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .flecha {
+            font-size: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .desplegable[open] .flecha {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            position: absolute;
+            top: calc(100% + 10px);
+            left: 0;
+            min-width: 205px;
+            padding: 8px;
+            background: var(--menu-panel);
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .submenu a {
+            padding: 11px 12px;
+            color: var(--texto-secundario);
+            text-decoration: none;
+            font-size: 13px;
+            border-radius: 8px;
+            transition: 0.2s ease;
+        }
+
+        .submenu a:hover {
+            background: var(--menu-hover);
+            color: white;
+        }
+
+        .usuario-menu {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            color: var(--texto);
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .usuario-indicador {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--verde-claro);
+        }
+
+        @media (max-width: 1000px) {
+            .menu-principal {
+                flex-wrap: wrap;
+                gap: 12px;
+                padding: 14px;
+            }
+
+            .navegacion {
+                order: 3;
+                flex-basis: 100%;
+                flex-wrap: wrap;
+            }
+
+            .usuario-menu {
+                margin-left: auto;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navegacion {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .nav-link,
+            .desplegable summary {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .submenu {
+                position: static;
+                margin: 4px 0 8px 12px;
+                box-shadow: none;
+            }
+
+            .marca {
+                font-size: 14px;
+            }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('click', function(event) {
+            const summary = event.target.closest('.desplegable > summary');
+
+            if (!summary) return;
+
+            const menuActual = summary.parentElement;
+
+            document.querySelectorAll('.desplegable[open]').forEach(menu => {
+                if (menu !== menuActual) {
+                    menu.removeAttribute('open');
+                }
+            });
+        }, true);
+    </script>
+
+    <nav class="menu-principal">
+
+        <a th:href="@{/dashboard}" class="marca">
+            <span class="marca-icono">⛽</span>
+            <span>Gestor de Combustible</span>
+        </a>
+
+        <div class="navegacion">
+
+            <!-- DASHBOARD -->
+            <a th:href="@{/dashboard}"
+               class="nav-link activo">
+                ▦ Dashboard
+            </a>
+
+            <!-- GESTIÓN -->
+            <details class="desplegable">
+                <summary>
+                    Gestión
+                    <span class="flecha">▼</span>
+                </summary>
+
+                <div class="submenu">
+                    <a href="#">⇄ Operaciones</a>
+
+                    <a th:href="@{/estaciones}">
+                        ⛽ Estaciones
+                    </a>
+
+                    <a th:href="@{/vehiculos}">
+                        🚙 Vehículos
+                    </a>
+                    <a th:href="@{/asignaciones}">
+                      👤 Asignación de Conductores
+                     </a>
+
+                    <a th:href="@{/cargas}">
+                        ⛽ Gestión de Cargas
+                    </a>
+
+                    <a th:href="@{/distribuciones}">
+                        Distribuciones
+                    </a>
+
+                    <a th:href="@{/cargas/historial}">
+                        📋 Historial de Transacciones
+                    </a>
+
+                    <!-- MÓDULO UNIFICADO DE PERSONAS -->
+                    <a th:href="@{/personas}">
+                        ♟ Personas
+                    </a>
+                </div>
+            </details>
+
+            <!-- CONTROL -->
+            <details class="desplegable">
+                <summary>
+                    Control
+                    <span class="flecha">▼</span>
+                </summary>
+
+                <div class="submenu">
+    <a th:href="@{/alertas}">◇ Alertas</a>
+    <a th:href="@{/reportes}">
+    ▤ Reportes
+</a>
+    <a th:href="@{/auditoria}">
+    📋 Auditoría
+       </a>
+    <a th:href="@{/usuarios}">
+        👥 Usuarios del sistema
+    </a>
+</div>
+            </details>
+
+            <!-- CONFIGURACIÓN -->
+            <details class="desplegable">
+                <summary>
+                    Configuración
+                    <span class="flecha">▼</span>
+                </summary>
+
+                <div class="submenu">
+                    <a th:href="@{/reglas-limite}">
+                        ⚙ Reglas y límites
+                    </a>
+                    <a th:href="@{/configuracion-cupo}">
+    ⛽ Configuración de cupos
+</a>
+                    <a th:href="@{/precios}">
+    💲 Precios
+</a>
+                </div>
+            </details>
+
+        </div>
+
+        <!-- USUARIO -->
+        <div class="usuario-menu">
+            <span class="usuario-indicador"></span>
+            <span>Usuario</span>
+        </div>
+
+    </nav>
+
+</div>
+</html>

@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reglas y límites | Gestor de Combustible</title>
+
+    <style>
+        :root {
+            --azul: #172554;
+            --azul-claro: #2563eb;
+            --verde: #15803d;
+            --rojo: #dc2626;
+            --fondo: #f1f5f9;
+            --texto: #1e293b;
+            --gris: #64748b;
+            --borde: #e2e8f0;
+            --blanco: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: var(--fondo);
+            margin: 0;
+            padding: 28px;
+            color: var(--texto);
+        }
+
+        .contenedor {
+            max-width: 1350px;
+            margin: auto;
+        }
+
+        /* ENCABEZADO */
+
+        .encabezado {
+            background: var(--azul);
+            color: white;
+            padding: 27px 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .encabezado h1 {
+            margin: 0 0 9px;
+            font-size: 27px;
+        }
+
+        .encabezado p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .subtitulo {
+            font-size: 19px;
+            margin: 28px 0 15px;
+        }
+
+        /* MENSAJES */
+
+        .mensaje,
+        .error {
+            padding: 14px 17px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .mensaje {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* TARJETAS DE RESUMEN */
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .tarjeta {
+            background: var(--blanco);
+            padding: 22px;
+            border-radius: 11px;
+            border: 1px solid var(--borde);
+            box-shadow: 0 3px 10px #0f172a08;
+        }
+
+        .tarjeta-superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tarjeta-titulo {
+            font-size: 14px;
+            color: var(--gris);
+            font-weight: 600;
+        }
+
+        .tarjeta-valor {
+            display: block;
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 13px;
+        }
+
+        .icono {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .icono-total {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .icono-activas {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .icono-inactivas {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* PANEL PRINCIPAL */
+
+        .panel {
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 22px;
+            box-shadow: 0 3px 10px #0f172a08;
+        }
+
+        .panel-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .panel-encabezado h2 {
+            margin: 0;
+            font-size: 19px;
+        }
+
+        .panel-encabezado p {
+            color: var(--gris);
+            font-size: 13px;
+            margin: 6px 0 0;
+        }
+
+        /* TABLA */
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: #f8fafc;
+        }
+
+        th {
+            color: #475569;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            font-weight: 700;
+        }
+
+        th, td {
+            padding: 15px 11px;
+            border-bottom: 1px solid var(--borde);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .id-regla {
+            font-weight: bold;
+            color: var(--azul-claro);
+        }
+
+        .nombre-regla {
+            font-weight: bold;
+            color: #1e293b;
+            min-width: 180px;
+        }
+
+        /* CAMPOS */
+
+        input {
+            width: 125px;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            outline: none;
+            font-size: 13px;
+            background: white;
+            color: var(--texto);
+        }
+
+        input:focus {
+            border-color: var(--azul-claro);
+            box-shadow: 0 0 0 3px #2563eb18;
+        }
+
+        input.descripcion-input {
+            width: 235px;
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* ESTADOS */
+
+        .estado {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 11px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .estado::before {
+            content: "";
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .activo {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .inactivo {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* BOTONES */
+
+        button {
+            border: none;
+            padding: 10px 13px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: .2s;
+            margin: 2px;
+            white-space: nowrap;
+        }
+
+        button:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .guardar {
+            background: var(--azul-claro);
+            color: white;
+        }
+
+        .activar {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .desactivar {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .acciones {
+            min-width: 115px;
+        }
+
+        /* INFORMACIÓN */
+
+        .informacion {
+            margin-top: 20px;
+            padding: 15px 18px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            color: #1e40af;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .vacio {
+            text-align: center;
+            padding: 35px;
+            color: var(--gris);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            body {
+                padding: 14px;
+            }
+
+            .resumen {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .encabezado {
+                padding: 22px;
+            }
+
+            .panel {
+                padding: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .encabezado h1 {
+                font-size: 22px;
+            }
+
+            .tarjeta {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <!-- ENCABEZADO -->
+
+    <header class="encabezado">
+
+        <h1>Reglas y límites</h1>
+
+        <p>
+            Administración de las políticas de control y validación
+            de las cargas de combustible.
+        </p>
+
+    </header>
+
+    <!-- MENSAJES DEL SISTEMA -->
+
+    <div th:if="${mensaje}"
+         class="mensaje"
+         role="status"
+         th:text="${mensaje}">
+    </div>
+
+    <div th:if="${error}"
+         class="error"
+         role="alert"
+         th:text="${error}">
+    </div>
+
+    <!-- RESUMEN -->
+
+    <section class="resumen">
+
+        <div class="tarjeta">
+
+            <div class="tarjeta-superior">
+
+                <span class="tarjeta-titulo">
+                    Total de reglas
+                </span>
+
+                <div class="icono icono-total">
+                    #
+                </div>
+
+            </div>
+
+            <strong class="tarjeta-valor"
+                    th:text="${total}">
+                0
+            </strong>
+
+        </div>
+
+        <div class="tarjeta">
+
+            <div class="tarjeta-superior">
+
+                <span class="tarjeta-titulo">
+                    Reglas activas
+                </span>
+
+                <div class="icono icono-activas">
+                    ✓
+                </div>
+
+            </div>
+
+            <strong class="tarjeta-valor"
+                    th:text="${activas}">
+                0
+            </strong>
+
+        </div>
+
+        <div class="tarjeta">
+
+            <div class="tarjeta-superior">
+
+                <span class="tarjeta-titulo">
+                    Reglas inactivas
+                </span>
+
+                <div class="icono icono-inactivas">
+                    !
+                </div>
+
+            </div>
+
+            <strong class="tarjeta-valor"
+                    th:text="${inactivas}">
+                0
+            </strong>
+
+        </div>
+
+    </section>
+
+    <!-- ADMINISTRACIÓN DE REGLAS -->
+
+    <section class="panel">
+
+        <div class="panel-encabezado">
+
+            <div>
+
+                <h2>Listado de reglas registradas</h2>
+
+                <p>
+                    Modifica los parámetros y administra el estado
+                    de cada regla.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre de regla</th>
+                        <th>Descripción</th>
+                        <th>Volumen máximo</th>
+                        <th>Frecuencia máxima</th>
+                        <th>Periodo (horas)</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="regla : ${reglas}">
+
+                        <!-- FORMULARIO DE EDICIÓN -->
+                        <!-- El formulario se define en una celda.
+                             Los demás campos se asocian mediante
+                             el atributo HTML form. -->
+
+                        <td>
+
+                            <span class="id-regla"
+                                  th:text="${regla.idRegla}">
+                                1
+                            </span>
+
+                            <form th:id="|editar-${regla.idRegla}|"
+                                  th:action="@{/reglas-limite/actualizar}"
+                                  method="post">
+
+                                <input type="hidden"
+                                       name="idRegla"
+                                       th:value="${regla.idRegla}">
+
+                                <input type="hidden"
+                                       name="nombreRegla"
+                                       th:value="${regla.nombreRegla}">
+
+                            </form>
+
+                        </td>
+
+                        <!-- NOMBRE -->
+
+                        <td>
+
+                            <div class="nombre-regla"
+                                 th:text="${regla.nombreRegla}">
+                                Nombre de regla
+                            </div>
+
+                        </td>
+
+                        <!-- DESCRIPCIÓN -->
+
+                        <td>
+
+                            <input type="text"
+                                   class="descripcion-input"
+                                   name="descripcion"
+                                   maxlength="255"
+                                   required
+                                   placeholder="Descripción de la regla"
+                                   th:value="${regla.descripcion}"
+                                   th:attr="form=|editar-${regla.idRegla}|">
+
+                        </td>
+
+                        <!-- VOLUMEN MÁXIMO -->
+
+                        <td>
+
+                            <input type="number"
+                                   name="volumenMaxLitros"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="Sin límite"
+                                   th:value="${regla.volumenMaxLitros}"
+                                   th:attr="form=|editar-${regla.idRegla}|">
+
+                        </td>
+
+                        <!-- FRECUENCIA MÁXIMA -->
+
+                        <td>
+
+                            <input type="number"
+                                   name="frecuenciaCargaMax"
+                                   min="1"
+                                   step="1"
+                                   placeholder="Sin límite"
+                                   th:value="${regla.frecuenciaCargaMax}"
+                                   th:attr="form=|editar-${regla.idRegla}|">
+
+                        </td>
+
+                        <!-- PERIODO -->
+
+                        <td>
+
+                            <input type="number"
+                                   name="periodoHoras"
+                                   min="1"
+                                   step="1"
+                                   placeholder="Sin límite"
+                                   th:value="${regla.periodoHoras}"
+                                   th:attr="form=|editar-${regla.idRegla}|">
+
+                        </td>
+
+                        <!-- ESTADO -->
+
+                        <td>
+
+                            <span th:if="${regla.estaActiva == 1}"
+                                  class="estado activo">
+                                ACTIVA
+                            </span>
+
+                            <span th:if="${regla.estaActiva == 0}"
+                                  class="estado inactivo">
+                                INACTIVA
+                            </span>
+
+                        </td>
+
+                        <!-- ACCIONES -->
+
+                        <td class="acciones">
+
+                            <!-- GUARDAR -->
+
+                            <button type="submit"
+                                    class="guardar"
+                                    th:attr="form=|editar-${regla.idRegla}|">
+                                Guardar
+                            </button>
+
+                            <!-- ACTIVAR / DESACTIVAR -->
+
+                            <form th:action="@{/reglas-limite/estado/{id}(id=${regla.idRegla})}"
+                                  method="post"
+                                  style="display:inline">
+
+                                <input type="hidden"
+                                       name="estado"
+                                       th:value="${regla.estaActiva == 1 ? 0 : 1}">
+
+                                <button type="submit"
+                                        th:class="${regla.estaActiva == 1 ? 'desactivar' : 'activar'}"
+                                        th:text="${regla.estaActiva == 1 ? 'Desactivar' : 'Activar'}">
+                                    Cambiar estado
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    <!-- CUANDO NO EXISTEN REGLAS -->
+
+                    <tr th:if="${#lists.isEmpty(reglas)}">
+
+                        <td colspan="8" class="vacio">
+
+                            No existen reglas registradas en el sistema.
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- INFORMACIÓN -->
+
+        <div class="informacion">
+
+            <strong>Información:</strong>
+
+            Las reglas activas participan en las validaciones
+            de las cargas de combustible. Las reglas inactivas
+            permanecen registradas, pero no deben aplicarse
+            al registrar nuevas cargas.
+
+            Los cambios de parámetros se guardan en la base de datos
+            mediante el botón Guardar.
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

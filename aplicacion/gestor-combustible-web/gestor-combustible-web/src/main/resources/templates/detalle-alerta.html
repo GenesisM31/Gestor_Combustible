@@ -1,0 +1,447 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Detalle de Alerta | Gestor de Combustible</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #0f172a;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .volver {
+            display: inline-block;
+            margin-bottom: 22px;
+            color: #4ade80;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #f8fafc;
+        }
+
+        .subtitulo {
+            color: #94a3b8;
+        }
+
+        .etiqueta {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .nivel-CRITICO {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .nivel-ALTO {
+            background: #7c2d12;
+            color: #fed7aa;
+        }
+
+        .nivel-MEDIO {
+            background: #713f12;
+            color: #fef08a;
+        }
+
+        .nivel-BAJO {
+            background: #164e63;
+            color: #a5f3fc;
+        }
+
+        .estado-PENDIENTE {
+            background: #713f12;
+            color: #fde68a;
+        }
+
+        .estado-EN_ATENCION {
+            background: #1e40af;
+            color: #bfdbfe;
+        }
+
+        .estado-RESUELTA {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .estado-DESCARTADA {
+            background: #475569;
+            color: #e2e8f0;
+        }
+
+        .panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 20px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 18px;
+            color: #f8fafc;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .dato {
+            margin-bottom: 16px;
+        }
+
+        .dato small {
+            display: block;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .dato strong {
+            color: #f1f5f9;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .placa {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #334155;
+            border: 2px solid #94a3b8;
+            border-radius: 8px;
+            font-size: 22px !important;
+            letter-spacing: 2px;
+        }
+
+        .descripcion {
+            color: #cbd5e1;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .alerta-superada {
+            background: #451a1a;
+            border: 1px solid #991b1b;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 15px;
+        }
+
+        .alerta-superada strong {
+            color: #fca5a5;
+        }
+
+        .boton-volver {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 7px;
+            background: #475569;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 15px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <a class="volver" th:href="@{/alertas}">
+        ← Volver a Gestión de Alertas
+    </a>
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+
+        <div>
+            <h1>
+                Detalle de alerta
+                <span th:text="${'#' + detalle.idAlerta}"></span>
+            </h1>
+
+            <p class="subtitulo">
+                Información completa del incumplimiento registrado.
+            </p>
+        </div>
+
+        <div>
+            <span class="etiqueta"
+                  th:classappend="${' nivel-' + detalle.nivel}"
+                  th:text="${detalle.nivel}">
+            </span>
+
+            <span class="etiqueta"
+                  th:classappend="${' estado-' + detalle.estadoAtencion}"
+                  th:text="${detalle.estadoAtencion}">
+            </span>
+        </div>
+
+    </header>
+
+    <!-- INFORMACIÓN DE ALERTA -->
+    <section class="panel">
+
+        <h2>Información de la alerta</h2>
+
+        <div class="grid">
+
+            <div class="dato">
+                <small>Tipo de alerta</small>
+                <strong th:text="${detalle.tipoAlerta}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Fecha de detección</small>
+                <strong th:text="${#temporals.format(
+                    detalle.fechaAlerta, 'dd/MM/yyyy HH:mm')}">
+                </strong>
+            </div>
+
+            <div class="dato">
+                <small>ID de incumplimiento</small>
+                <strong th:text="${detalle.idIncumplimiento}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Estado del incumplimiento</small>
+                <strong th:text="${detalle.estadoIncumplimiento}"></strong>
+            </div>
+
+        </div>
+
+        <div class="dato">
+            <small>Descripción de la alerta</small>
+            <p class="descripcion"
+               th:text="${detalle.descripcionAlerta}">
+            </p>
+        </div>
+
+    </section>
+
+    <!-- VEHÍCULO Y CONDUCTOR -->
+    <div class="grid">
+
+        <section class="panel">
+
+            <h2>Información del vehículo</h2>
+
+            <div class="dato">
+                <small>Placa del vehículo</small>
+                <strong class="placa"
+                        th:text="${detalle.placa}">
+                </strong>
+            </div>
+
+            <div class="dato">
+                <small>Marca</small>
+                <strong th:text="${detalle.marca}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Modelo</small>
+                <strong th:text="${detalle.modelo}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Capacidad del tanque</small>
+                <strong>
+                    <span th:text="${detalle.capacidadTanque}"></span>
+                    litros
+                </strong>
+            </div>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Información del conductor</h2>
+
+            <div class="dato">
+                <small>Nombre completo</small>
+                <strong th:text="${detalle.nombreCompleto}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Cédula de identidad</small>
+                <strong th:text="${detalle.ciDni}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>ID del conductor</small>
+                <strong th:text="${detalle.idConductor}"></strong>
+            </div>
+
+        </section>
+
+    </div>
+
+    <!-- TRANSACCIÓN -->
+    <section class="panel">
+
+        <h2>Información de la carga de combustible</h2>
+
+        <div class="grid">
+
+            <div class="dato">
+                <small>ID de transacción</small>
+                <strong th:text="${detalle.idTransaccion}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Fecha de carga</small>
+                <strong th:text="${#temporals.format(
+                    detalle.fechaCarga, 'dd/MM/yyyy HH:mm')}">
+                </strong>
+            </div>
+
+            <div class="dato">
+                <small>Litros cargados</small>
+                <strong>
+                    <span th:text="${detalle.litrosCargados}"></span>
+                    litros
+                </strong>
+            </div>
+
+            <div class="dato">
+                <small>Monto total</small>
+                <strong th:text="${detalle.montoTotal}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Estado de validación</small>
+                <strong th:text="${detalle.estadoValidacion}"></strong>
+            </div>
+
+        </div>
+
+        <div class="alerta-superada"
+             th:if="${detalle.capacidadTanque != null
+             and detalle.litrosCargados != null
+             and detalle.litrosCargados > detalle.capacidadTanque}">
+
+            <strong>Exceso de capacidad detectado</strong>
+
+            <p>
+                El vehículo tiene una capacidad de
+                <strong th:text="${detalle.capacidadTanque}"></strong>
+                litros, pero se registró una carga de
+                <strong th:text="${detalle.litrosCargados}"></strong>
+                litros.
+
+                Diferencia:
+                <strong th:text="${#numbers.formatDecimal(
+                    detalle.litrosCargados - detalle.capacidadTanque,
+                    1, 2)}"></strong>
+                litros.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- ESTACIÓN -->
+    <section class="panel">
+
+        <h2>Información del surtidor</h2>
+
+        <div class="grid">
+
+            <div class="dato">
+                <small>Nombre de la estación</small>
+                <strong th:text="${detalle.estacion}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Departamento</small>
+                <strong th:text="${detalle.departamento}"></strong>
+            </div>
+
+            <div class="dato">
+                <small>Localidad</small>
+                <strong th:text="${detalle.localidad}"></strong>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- REGLA -->
+    <section class="panel">
+
+        <h2>Regla incumplida</h2>
+
+        <div class="dato">
+            <small>Nombre de la regla</small>
+            <strong th:text="${detalle.nombreRegla}"></strong>
+        </div>
+
+        <div class="dato">
+            <small>Descripción de la regla</small>
+            <p class="descripcion"
+               th:text="${detalle.descripcionRegla}">
+            </p>
+        </div>
+
+        <div class="dato">
+            <small>Descripción del incumplimiento</small>
+            <p class="descripcion"
+               th:text="${detalle.descripcionIncumplimiento}">
+            </p>
+        </div>
+
+    </section>
+
+    <a class="boton-volver" th:href="@{/alertas}">
+        ← Regresar a las alertas
+    </a>
+
+</div>
+
+</body>
+</html>

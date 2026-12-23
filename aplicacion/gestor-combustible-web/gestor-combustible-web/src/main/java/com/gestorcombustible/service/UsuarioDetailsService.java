@@ -2,8 +2,10 @@
 package com.gestorcombustible.service;
 
 import com.gestorcombustible.model.UsuarioSistema;
+import com.gestorcombustible.security.UsuarioPrincipal;
+
 import java.util.Optional;
-import org.springframework.security.core.userdetails.User;
+
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -31,10 +33,13 @@ public class UsuarioDetailsService implements UserDetailsService {
                 )
         );
 
-        return User.withUsername(usuario.getUsername())
-                .password(usuario.getPasswordHash())
-                .roles(usuario.getRol())
-                .disabled(!"ACTIVO".equalsIgnoreCase(usuario.getEstado()))
-                .build();
+        return new UsuarioPrincipal(
+                usuario.getIdUsuario(),
+                usuario.getUsername(),
+                usuario.getPasswordHash(),
+                usuario.getRol(),
+                usuario.getIdEstacion(),
+                usuario.getEstado()
+        );
     }
 }

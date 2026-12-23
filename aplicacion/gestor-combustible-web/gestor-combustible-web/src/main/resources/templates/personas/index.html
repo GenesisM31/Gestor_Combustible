@@ -1,0 +1,516 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestión de Personas | Gestor de Combustible</title>
+
+    <style>
+        :root {
+            --fondo: #111827;
+            --panel: #222b3d;
+            --panel-secundario: #1e293b;
+            --borde: #374151;
+            --texto: #f1f5f9;
+            --texto-secundario: #94a3b8;
+            --verde: #159765;
+            --azul: #7da8ef;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .contenedor {
+            padding: 35px;
+            max-width: 1600px;
+            margin: auto;
+        }
+
+        .encabezado {
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+        }
+
+        .subtitulo {
+            color: var(--texto-secundario);
+            margin: 0;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 28px;
+        }
+
+        .tarjeta {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .tarjeta p {
+            color: var(--texto-secundario);
+            margin: 0 0 12px;
+        }
+
+        .numero {
+            font-size: 30px;
+            font-weight: bold;
+            color: var(--azul);
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        .pestanas {
+            display: flex;
+            gap: 10px;
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--borde);
+            flex-wrap: wrap;
+        }
+
+        .pestana {
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 8px;
+            color: var(--texto-secundario);
+            background: transparent;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .pestana.activa {
+            background: var(--verde);
+            color: white;
+        }
+
+        .contenido {
+            display: none;
+        }
+
+        .contenido.activo {
+            display: block;
+        }
+
+        .barra {
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            background: var(--fondo);
+            border: 1px solid var(--borde);
+            color: var(--texto);
+            padding: 13px;
+            border-radius: 8px;
+            min-width: 220px;
+        }
+
+        .buscar {
+            flex: 1;
+        }
+
+        .boton {
+            display: inline-block;
+            background: var(--verde);
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 16px;
+            border-top: 1px solid var(--borde);
+        }
+
+        th {
+            color: var(--texto-secundario);
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .estado {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #14532d;
+            color: #86efac;
+            font-size: 12px;
+        }
+
+        .vacio {
+            padding: 35px;
+            text-align: center;
+            color: var(--texto-secundario);
+        }
+
+        .mensaje {
+            padding: 14px 18px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+        }
+
+        .exito {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        @media(max-width: 700px) {
+            .contenedor {
+                padding: 18px;
+            }
+
+            .estadisticas {
+                grid-template-columns: 1fr;
+            }
+
+            .pestanas {
+                padding: 12px;
+            }
+
+            .pestana {
+                flex: 1;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <!-- ENCABEZADO -->
+    <div class="encabezado">
+        <h1>Gestión de Personas</h1>
+
+        <p class="subtitulo">
+            Administración de personas naturales, empresas
+            y conductores del sistema.
+        </p>
+    </div>
+
+    <!-- MENSAJES -->
+    <div th:if="${mensajeExito}"
+         class="mensaje exito"
+         th:text="${mensajeExito}">
+    </div>
+
+    <div th:if="${mensajeError}"
+         class="mensaje error"
+         th:text="${mensajeError}">
+    </div>
+
+    <!-- ESTADÍSTICAS -->
+    <div class="estadisticas">
+
+        <div class="tarjeta">
+            <p>Personas naturales</p>
+            <div class="numero"
+                 th:text="${#lists.size(personas)}">0</div>
+        </div>
+
+        <div class="tarjeta">
+            <p>Empresas</p>
+            <div class="numero"
+                 th:text="${#lists.size(empresas)}">0</div>
+        </div>
+
+        <div class="tarjeta">
+            <p>Conductores</p>
+            <div class="numero"
+                 th:text="${#lists.size(conductores)}">0</div>
+        </div>
+
+    </div>
+
+    <!-- PANEL PRINCIPAL -->
+    <div class="panel">
+
+        <!-- PESTAÑAS -->
+        <div class="pestanas">
+
+            <button type="button"
+                    class="pestana activa"
+                    onclick="mostrarPestana('personas', this)">
+                Personas
+            </button>
+
+            <button type="button"
+                    class="pestana"
+                    onclick="mostrarPestana('empresas', this)">
+                Empresas
+            </button>
+
+            <button type="button"
+                    class="pestana"
+                    onclick="mostrarPestana('conductores', this)">
+                Conductores
+            </button>
+
+        </div>
+
+        <!-- ================================= -->
+        <!-- PERSONAS NATURALES -->
+        <!-- ================================= -->
+        <section id="personas" class="contenido activo">
+
+            <div class="barra">
+
+                <input class="buscar"
+                       type="text"
+                       placeholder="Buscar persona por CI o nombre..."
+                       oninput="filtrarTabla(this, 'tablaPersonas')">
+
+                <a class="boton" th:href="@{/personas/nueva-persona}">
+    + Nueva persona
+</a>
+
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table id="tablaPersonas">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre completo</th>
+                            <th>CI</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="p : ${personas}">
+                            <td th:text="${p.idEntidad}"></td>
+                            <td th:text="${p.nombreEntidad}"></td>
+                            <td th:text="${p.ciNit}"></td>
+                            <td>
+                                <span class="estado"
+                                      th:text="${p.estado}"></span>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(personas)}">
+                            <td colspan="4" class="vacio">
+                                No hay personas naturales registradas.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ================================= -->
+        <!-- EMPRESAS -->
+        <!-- ================================= -->
+        <section id="empresas" class="contenido">
+
+            <div class="barra">
+
+                <input class="buscar"
+                       type="text"
+                       placeholder="Buscar empresa por NIT o razón social..."
+                       oninput="filtrarTabla(this, 'tablaEmpresas')">
+
+               <a class="boton" th:href="@{/personas/nueva-empresa}">
+    + Nueva empresa
+</a>
+
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table id="tablaEmpresas">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Razón social</th>
+                            <th>NIT</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="e : ${empresas}">
+                            <td th:text="${e.idEntidad}"></td>
+                            <td th:text="${e.nombreEntidad}"></td>
+                            <td th:text="${e.ciNit}"></td>
+                            <td>
+                                <span class="estado"
+                                      th:text="${e.estado}"></span>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(empresas)}">
+                            <td colspan="4" class="vacio">
+                                No hay empresas registradas.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ================================= -->
+        <!-- CONDUCTORES -->
+        <!-- ================================= -->
+        <section id="conductores" class="contenido">
+
+            <div class="barra">
+
+                <input class="buscar"
+                       type="text"
+                       placeholder="Buscar conductor por CI o nombre..."
+                       oninput="filtrarTabla(this, 'tablaConductores')">
+
+                <a class="boton"
+                   th:href="@{/personas/nuevo-conductor}">
+                    + Nuevo conductor
+                </a>
+
+            </div>
+
+            <div class="tabla-contenedor">
+
+                <table id="tablaConductores">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>CI / DNI</th>
+                            <th>Nombre completo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="c : ${conductores}">
+                            <td th:text="${c.idConductor}"></td>
+                            <td th:text="${c.ciDni}"></td>
+                            <td th:text="${c.nombreCompleto}"></td>
+                            <td>
+                                <span class="estado"
+                                      th:text="${c.estado}"></span>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(conductores)}">
+                            <td colspan="4" class="vacio">
+                                No hay conductores registrados.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+<!-- JAVASCRIPT -->
+<script>
+
+    function mostrarPestana(id, boton) {
+
+        document.querySelectorAll('.contenido').forEach(
+            function(seccion) {
+                seccion.classList.remove('activo');
+            }
+        );
+
+        document.querySelectorAll('.pestana').forEach(
+            function(pestana) {
+                pestana.classList.remove('activa');
+            }
+        );
+
+        document.getElementById(id).classList.add('activo');
+
+        boton.classList.add('activa');
+    }
+
+    function filtrarTabla(input, tablaId) {
+
+        const filtro = input.value.toLowerCase();
+
+        const filas = document.querySelectorAll(
+            '#' + tablaId + ' tbody tr'
+        );
+
+        filas.forEach(function(fila) {
+
+            fila.style.display =
+                fila.textContent.toLowerCase().includes(filtro)
+                ? ''
+                : 'none';
+
+        });
+    }
+
+</script>
+
+</body>
+</html>

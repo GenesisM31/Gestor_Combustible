@@ -1,0 +1,502 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Vehículos</title>
+
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+
+    <style>
+        .vehiculos-contenedor {
+            width: min(100% - 64px, 1500px);
+            margin: 0 auto;
+            padding: 30px 0;
+            color: #f1f5f9;
+        }
+
+        .vehiculos-encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .vehiculos-encabezado h1 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .vehiculos-encabezado p {
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        /* Botón registrar */
+        .btn-nuevo {
+            display: inline-block;
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #159765;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .btn-nuevo:hover {
+            background: #117a52;
+        }
+
+        /* Paneles */
+        .vehiculos-panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        /* Contadores */
+        .resumen-vehiculos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .resumen-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .resumen-card h3 {
+            color: #cbd5e1;
+            font-size: 15px;
+            margin: 0 0 12px;
+        }
+
+        .resumen-card h2 {
+            font-size: 32px;
+            margin: 0;
+        }
+
+        .contador-total {
+            color: #60a5fa;
+        }
+
+        .contador-activos {
+            color: #4ade80;
+        }
+
+        .contador-inactivos {
+            color: #f87171;
+        }
+
+        /* Buscador */
+        .vehiculos-busqueda {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .vehiculos-busqueda input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #111827;
+            color: white;
+        }
+
+        .btn-buscar {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #159765;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Tabla */
+        .vehiculos-tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        .vehiculos-tabla {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        .vehiculos-tabla th {
+            padding: 15px 12px;
+            background: #111827;
+            color: #94a3b8;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .vehiculos-tabla td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #334155;
+            color: #e2e8f0;
+            font-size: 13px;
+        }
+
+        /* Estados */
+        .estado-activo {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #14532d;
+            color: #86efac;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .estado-inactivo {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #7f1d1d;
+            color: #fecaca;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .sin-resultados {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+        }
+
+        /* Botones de acciones */
+        .btn-editar {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 3px;
+        }
+
+        .btn-editar:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-baja {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .btn-baja:hover {
+            background: #b91c1c;
+        }
+
+        .btn-reactivar {
+            display: inline-block;
+            padding: 7px 10px;
+            border-radius: 6px;
+            background: #16a34a;
+            color: white;
+            border: none;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 3px;
+        }
+
+        .btn-reactivar:hover {
+            background: #15803d;
+        }
+
+        /* Formularios de acciones */
+        .form-accion {
+            display: inline;
+        }
+
+        @media(max-width: 800px) {
+            .resumen-vehiculos {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 600px) {
+            .vehiculos-contenedor {
+                width: calc(100% - 28px);
+                padding-top: 20px;
+            }
+
+            .vehiculos-encabezado h1 {
+                font-size: 21px;
+            }
+
+            .vehiculos-panel {
+                padding: 14px;
+            }
+
+            .resumen-vehiculos {
+                grid-template-columns: 1fr;
+            }
+
+            .vehiculos-busqueda {
+                flex-direction: column;
+            }
+
+            .vehiculos-busqueda input,
+            .btn-buscar {
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            .btn-nuevo {
+                width: 100%;
+                box-sizing: border-box;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Menú principal -->
+    <div th:replace="~{layout :: menuPrincipal}"></div>
+
+    <main class="vehiculos-contenedor">
+
+        <!-- Mensaje de éxito -->
+        <div th:if="${mensaje}"
+             style="background:#14532d; color:#86efac; padding:14px;
+                    border-radius:8px; margin-bottom:18px;"
+             th:text="${mensaje}">
+        </div>
+
+        <!-- Mensaje de error -->
+        <div th:if="${error}"
+             style="background:#7f1d1d; color:#fecaca; padding:14px;
+                    border-radius:8px; margin-bottom:18px;"
+             th:text="${error}">
+        </div>
+
+        <!-- ENCABEZADO -->
+        <div class="vehiculos-encabezado">
+            <div>
+                <h1>Gestión de Vehículos</h1>
+                <p>Consulta de vehículos registrados en el sistema.</p>
+            </div>
+
+            <a th:href="@{/vehiculos/nuevo}"
+               class="btn-nuevo">
+                + Registrar vehículo
+            </a>
+        </div>
+
+        <!-- RESUMEN DE VEHÍCULOS -->
+        <section class="resumen-vehiculos">
+
+            <!-- Total -->
+            <div class="resumen-card">
+                <h3>Total de vehículos</h3>
+                <h2 class="contador-total"
+                    th:text="${totalVehiculos}">0</h2>
+            </div>
+
+            <!-- Activos -->
+            <div class="resumen-card">
+                <h3>Vehículos activos</h3>
+                <h2 class="contador-activos"
+                    th:text="${vehiculosActivos}">0</h2>
+            </div>
+
+            <!-- Inactivos -->
+            <div class="resumen-card">
+                <h3>Vehículos dados de baja</h3>
+                <h2 class="contador-inactivos"
+                    th:text="${vehiculosInactivos}">0</h2>
+            </div>
+
+        </section>
+
+        
+<!-- BUSCADOR Y FILTROS -->
+<section class="vehiculos-panel">
+
+    <h3>Buscar y filtrar vehículos</h3>
+
+    <form th:action="@{/vehiculos/buscar}"
+          method="get"
+          class="vehiculos-busqueda">
+
+        <!-- Buscar por placa -->
+        <input type="text"
+               name="placa"
+               placeholder="Ingrese la placa..."
+               th:value="${placaBuscada}">
+
+        <!-- Filtrar por estado -->
+        <select name="estado"
+                style="padding:12px 15px;
+                       border-radius:8px;
+                       border:1px solid #475569;
+                       background:#111827;
+                       color:white;
+                       min-width:200px;">
+
+            <option value="TODOS"
+                    th:selected="${estadoSeleccionado == 'TODOS'}">
+                Todos los vehículos
+            </option>
+
+            <option value="ACTIVO"
+                    th:selected="${estadoSeleccionado == 'ACTIVO'}">
+                Solamente activos
+            </option>
+
+            <option value="INACTIVO"
+                    th:selected="${estadoSeleccionado == 'INACTIVO'}">
+                Dados de baja
+            </option>
+
+        </select>
+
+        <button type="submit" class="btn-buscar">
+            Buscar
+        </button>
+
+    </form>
+
+    <p style="color:#94a3b8; margin-top:15px; font-size:13px;">
+        Filtro aplicado:
+        <strong th:text="${estadoSeleccionado}">TODOS</strong>
+    </p>
+
+</section>
+
+
+        <!-- TABLA DE VEHÍCULOS -->
+        <section class="vehiculos-panel">
+
+            <h3>Vehículos registrados</h3>
+
+            <div class="vehiculos-tabla-contenedor">
+
+                <table class="vehiculos-tabla">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Placa</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Año</th>
+                            <th>Combustible</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr th:each="v : ${vehiculos}">
+
+                            <td th:text="${v.idVehiculo}"></td>
+                            <td th:text="${v.placa}"></td>
+                            <td th:text="${v.marca}"></td>
+                            <td th:text="${v.modelo}"></td>
+                            <td th:text="${v.anio}"></td>
+                            <td th:text="${v.nombreCombustible}"></td>
+
+                            <!-- Estado -->
+                            <td>
+                                <span th:if="${v.estado == 'ACTIVO'}"
+                                      class="estado-activo"
+                                      th:text="${v.estado}">
+                                </span>
+
+                                <span th:if="${v.estado == 'INACTIVO'}"
+                                      class="estado-inactivo"
+                                      th:text="${v.estado}">
+                                </span>
+
+                                <span th:if="${v.estado != 'ACTIVO' and v.estado != 'INACTIVO'}"
+                                      th:text="${v.estado}">
+                                </span>
+                            </td>
+
+                            <!-- ACCIONES -->
+                            <td>
+
+                                <!-- Editar -->
+                                <a th:href="@{/vehiculos/editar/{id}(id=${v.idVehiculo})}"
+                                   class="btn-editar">
+                                    ✏️ Editar
+                                </a>
+
+                                <!-- Dar de baja -->
+                                <form th:if="${v.estado == 'ACTIVO'}"
+                                      th:action="@{/vehiculos/dar-baja/{id}(id=${v.idVehiculo})}"
+                                      method="post"
+                                      class="form-accion"
+                                      onsubmit="return confirm('¿Estás seguro de dar de baja este vehículo?');">
+
+                                    <button type="submit" class="btn-baja">
+                                        Dar de baja
+                                    </button>
+                                </form>
+
+                                <!-- Reactivar -->
+                                <form th:if="${v.estado == 'INACTIVO'}"
+                                      th:action="@{/vehiculos/reactivar/{id}(id=${v.idVehiculo})}"
+                                      method="post"
+                                      class="form-accion"
+                                      onsubmit="return confirm('¿Deseas reactivar este vehículo?');">
+
+                                    <button type="submit" class="btn-reactivar">
+                                        Reactivar
+                                    </button>
+                                </form>
+
+                            </td>
+
+                        </tr>
+
+                        <!-- Sin resultados -->
+                        <tr th:if="${#lists.isEmpty(vehiculos)}">
+                            <td colspan="8" class="sin-resultados">
+                                No se encontraron vehículos registrados.
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </section>
+
+    </main>
+
+</body>
+</html>

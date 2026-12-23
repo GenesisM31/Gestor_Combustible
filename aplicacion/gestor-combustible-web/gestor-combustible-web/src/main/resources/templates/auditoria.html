@@ -1,0 +1,408 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Auditoría | Gestor de Combustible</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #131629;
+            color: #e5eaf3;
+            font-family: Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        .volver {
+            display: inline-block;
+            color: #cbd5e1;
+            text-decoration: none;
+            margin-bottom: 25px;
+        }
+
+        .volver:hover {
+            color: #ffffff;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitulo {
+            color: #94a3b8;
+            margin-bottom: 25px;
+        }
+
+        .panel {
+            background: #232b3d;
+            border: 1px solid #394459;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .resumen {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .numero {
+            font-size: 30px;
+            font-weight: bold;
+            color: #70d68a;
+            margin-top: 8px;
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #131629;
+            color: #ffffff;
+            border: 1px solid #465269;
+            border-radius: 7px;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-buscar {
+            background: #4f69df;
+            color: white;
+        }
+
+        .btn-limpiar {
+            background: #475569;
+            color: white;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        thead {
+            background: #131629;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #394459;
+        }
+
+        th {
+            color: #9eabc0;
+        }
+
+        .operacion {
+            font-weight: bold;
+            color: #82d99a;
+        }
+
+        .detalle {
+            max-width: 300px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .vacio {
+            text-align: center;
+            color: #94a3b8;
+            padding: 35px;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 15px;
+            }
+
+            .filtros {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <a href="javascript:history.back()" class="volver">
+        ← Volver
+    </a>
+
+    <h1>Auditoría del sistema</h1>
+
+    <p class="subtitulo">
+        Historial de operaciones y actividades realizadas
+        en el Gestor de Combustible.
+    </p>
+
+    <div class="panel resumen">
+
+        <div>
+            <h3>Total de registros de auditoría</h3>
+
+            <div class="numero"
+                 th:text="${total}">
+                0
+            </div>
+        </div>
+
+        <div>
+            <span>Control de actividades del sistema</span>
+            <p style="color:#94a3b8">
+                Historial de solo lectura
+            </p>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Buscar registros</h2>
+
+        <form th:action="@{/auditoria}" method="get">
+
+            <div class="filtros">
+
+                <div>
+                    <label>Usuario</label>
+
+                    <input type="text"
+                           name="usuario"
+                           placeholder="Nombre de usuario"
+                           th:value="${usuarioFiltro}">
+                </div>
+
+                <div>
+                    <label>Tabla afectada</label>
+
+                    <select name="tabla">
+                        <option value="">Todas las tablas</option>
+
+                        <option value="USUARIO_SISTEMA"
+                                th:selected="${tablaFiltro == 'USUARIO_SISTEMA'}">
+                            Usuarios
+                        </option>
+
+                        <option value="CARGA"
+                                th:selected="${tablaFiltro == 'CARGA'}">
+                            Cargas
+                        </option>
+
+                        <option value="DISTRIBUCION_COMBUSTIBLE"
+                                th:selected="${tablaFiltro == 'DISTRIBUCION_COMBUSTIBLE'}">
+                            Distribuciones
+                        </option>
+
+                        <option value="VEHICULO"
+                                th:selected="${tablaFiltro == 'VEHICULO'}">
+                            Vehículos
+                        </option>
+
+                        <option value="ESTACION_SERVICIO"
+                                th:selected="${tablaFiltro == 'ESTACION_SERVICIO'}">
+                            Estaciones
+                        </option>
+
+                        <option value="CONFIGURACION_CUPO"
+                                th:selected="${tablaFiltro == 'CONFIGURACION_CUPO'}">
+                            Cupos
+                        </option>
+
+                        <option value="PRECIO_COMBUSTIBLE"
+                                th:selected="${tablaFiltro == 'PRECIO_COMBUSTIBLE'}">
+                            Precios
+                        </option>
+
+                        <option value="REGLA_LIMITE"
+                                th:selected="${tablaFiltro == 'REGLA_LIMITE'}">
+                            Reglas límite
+                        </option>
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Tipo de operación</label>
+
+                    <select name="operacion">
+
+                        <option value="">Todas las operaciones</option>
+
+                        <option value="INSERT"
+                                th:selected="${operacionFiltro == 'INSERT'}">
+                            INSERT
+                        </option>
+
+                        <option value="UPDATE"
+                                th:selected="${operacionFiltro == 'UPDATE'}">
+                            UPDATE
+                        </option>
+
+                        <option value="DELETE"
+                                th:selected="${operacionFiltro == 'DELETE'}">
+                            DELETE
+                        </option>
+
+                        <option value="ACTIVAR"
+                                th:selected="${operacionFiltro == 'ACTIVAR'}">
+                            ACTIVAR
+                        </option>
+
+                        <option value="DESACTIVAR"
+                                th:selected="${operacionFiltro == 'DESACTIVAR'}">
+                            DESACTIVAR
+                        </option>
+
+                        <option value="APROBAR"
+                                th:selected="${operacionFiltro == 'APROBAR'}">
+                            APROBAR
+                        </option>
+
+                        <option value="RECHAZAR"
+                                th:selected="${operacionFiltro == 'RECHAZAR'}">
+                            RECHAZAR
+                        </option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="acciones">
+
+                <button type="submit"
+                        class="btn btn-buscar">
+                    Buscar
+                </button>
+
+                <a th:href="@{/auditoria}"
+                   class="btn btn-limpiar">
+                    Limpiar filtros
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Historial de operaciones</h2>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Fecha y hora</th>
+                        <th>Tabla afectada</th>
+                        <th>Operación</th>
+                        <th>ID registro</th>
+                        <th>Detalle</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="registro : ${registros}">
+
+                        <td th:text="${registro.idLog}"></td>
+
+                        <td th:text="${registro.usuario}"></td>
+
+                        <td th:text="${#temporals.format(
+                            registro.fecha,
+                            'dd/MM/yyyy HH:mm:ss')}">
+                        </td>
+
+                        <td th:text="${registro.tablaAfectada}"></td>
+
+                        <td class="operacion"
+                            th:text="${registro.operacion}">
+                        </td>
+
+                        <td th:text="${registro.idRegistro}"></td>
+
+                        <td class="detalle"
+                            th:text="${registro.detalle}">
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(registros)}">
+
+                        <td colspan="7" class="vacio">
+                            No se encontraron registros de auditoría.
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

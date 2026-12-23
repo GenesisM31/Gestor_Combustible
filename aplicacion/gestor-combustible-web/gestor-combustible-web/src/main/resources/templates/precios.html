@@ -1,0 +1,640 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precios | Gestor de Combustible</title>
+
+    <style>
+        :root {
+            --fondo: #0f172a;
+            --azul: #111827;
+            --panel: #1e293b;
+            --hover: #26374f;
+            --verde: #159765;
+            --verde-claro: #1db77a;
+            --rojo: #dc2626;
+            --texto: #f1f5f9;
+            --gris: #94a3b8;
+            --borde: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .volver {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 17px;
+            margin-bottom: 20px;
+            background: #334155;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            transition: .2s;
+        }
+
+        .volver:hover {
+            background: #475569;
+            transform: translateY(-1px);
+        }
+
+        .encabezado {
+            background: var(--azul);
+            padding: 27px 30px;
+            border: 1px solid var(--borde);
+            border-radius: 12px;
+            margin-bottom: 22px;
+        }
+
+        .encabezado h1 {
+            margin: 0 0 9px;
+            font-size: 27px;
+        }
+
+        .encabezado p {
+            color: var(--gris);
+            margin: 0;
+            font-size: 14px;
+        }
+
+        .mensaje, .error {
+            padding: 14px 17px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+            font-size: 14px;
+        }
+
+        .mensaje {
+            background: #123c32;
+            color: #86efac;
+            border: 1px solid #166534;
+        }
+
+        .error {
+            background: #451a1a;
+            color: #fca5a5;
+            border: 1px solid #991b1b;
+        }
+
+        .resumen {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .tarjeta {
+            background: var(--panel);
+            padding: 22px;
+            border-radius: 11px;
+            border: 1px solid var(--borde);
+        }
+
+        .tarjeta-titulo {
+            color: var(--gris);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .tarjeta-valor {
+            display: block;
+            font-size: 32px;
+            font-weight: bold;
+            margin-top: 13px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 11px;
+            padding: 23px;
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            margin: 0 0 8px;
+            font-size: 19px;
+        }
+
+        .descripcion {
+            color: var(--gris);
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .formulario-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .campo label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid var(--borde);
+            border-radius: 7px;
+            font-size: 13px;
+            color: var(--texto);
+            background: var(--fondo);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--verde-claro);
+            box-shadow: 0 0 0 3px #1db77a20;
+        }
+
+        .botones {
+            display: flex;
+            gap: 10px;
+            margin-top: 22px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+            transition: .2s;
+        }
+
+        button:hover {
+            opacity: .88;
+            transform: translateY(-1px);
+        }
+
+        .guardar {
+            background: var(--verde);
+            color: white;
+        }
+
+        .cancelar {
+            background: #334155;
+            color: white;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            min-width: 900px;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--azul);
+        }
+
+        th, td {
+            padding: 13px 10px;
+            border-bottom: 1px solid var(--borde);
+            text-align: left;
+            vertical-align: middle;
+            font-size: 13px;
+        }
+
+        th {
+            color: var(--gris);
+            font-size: 11px;
+            text-transform: uppercase;
+        }
+
+        tbody tr:hover {
+            background: var(--hover);
+        }
+
+        .tipo {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .subvencionado {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .internacional {
+            background: #1e3a8a;
+            color: #bfdbfe;
+        }
+
+        .informacion {
+            margin-top: 20px;
+            padding: 15px;
+            background: #172554;
+            border: 1px solid #1e40af;
+            border-radius: 8px;
+            color: #bfdbfe;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .acciones {
+            min-width: 100px;
+        }
+
+        .editar {
+            background: #2563eb;
+            color: white;
+        }
+
+        @media(max-width: 850px) {
+            body {
+                padding: 14px;
+            }
+
+            .resumen, .formulario-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <!-- VOLVER -->
+    <a href="javascript:history.back()" class="volver">
+    ← Volver a Configuración
+</a>
+
+    <!-- ENCABEZADO -->
+    <header class="encabezado">
+        <h1>Gestión de precios</h1>
+        <p>
+            Administración de precios subvencionados e internacionales
+            de los combustibles.
+        </p>
+    </header>
+
+    <!-- MENSAJES -->
+    <div th:if="${mensaje}"
+         class="mensaje"
+         role="status"
+         th:text="${mensaje}">
+    </div>
+
+    <div th:if="${error}"
+         class="error"
+         role="alert"
+         th:text="${error}">
+    </div>
+
+    <!-- RESUMEN -->
+    <section class="resumen">
+
+        <div class="tarjeta">
+            <span class="tarjeta-titulo">Total de registros</span>
+            <strong class="tarjeta-valor"
+                    th:text="${#lists.size(precios)}">0</strong>
+        </div>
+
+        <div class="tarjeta">
+            <span class="tarjeta-titulo">Precios subvencionados</span>
+            <strong class="tarjeta-valor"
+                    th:text="${#lists.size(precios.?[tipoPrecio == 'SUBVENCIONADO'])}">
+                0
+            </strong>
+        </div>
+
+        <div class="tarjeta">
+            <span class="tarjeta-titulo">Precios internacionales</span>
+            <strong class="tarjeta-valor"
+                    th:text="${#lists.size(precios.?[tipoPrecio == 'INTERNACIONAL'])}">
+                0
+            </strong>
+        </div>
+
+    </section>
+
+    <!-- FORMULARIO -->
+    <section class="panel">
+
+        <h2 id="tituloFormulario">
+            Registrar nuevo precio
+        </h2>
+
+        <p class="descripcion">
+            Selecciona el combustible, tipo de precio, importe y vigencia.
+        </p>
+
+        <form id="formularioPrecio"
+              th:action="@{/precios/registrar}"
+              method="post">
+
+            <input type="hidden"
+                   id="idPrecio"
+                   name="idPrecio">
+
+            <div class="formulario-grid">
+
+                <div class="campo">
+                    <label for="idTipoCombustible">
+                        Tipo de combustible
+                    </label>
+
+                    <select id="idTipoCombustible"
+                            name="idTipoCombustible"
+                            required>
+
+                        <option value="">
+                            Seleccionar combustible
+                        </option>
+
+                        <option th:each="c : ${combustibles}"
+                                th:value="${c.idTipoCombustible}"
+                                th:text="${c.nombreCombustible + ' (' + c.unidadMedida + ')'}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="tipoPrecio">
+                        Tipo de precio
+                    </label>
+
+                    <select id="tipoPrecio"
+                            name="tipoPrecio"
+                            required>
+
+                        <option value="SUBVENCIONADO">
+                            Subvencionado
+                        </option>
+
+                        <option value="INTERNACIONAL">
+                            Internacional
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="precioLitro">
+                        Precio por unidad
+                    </label>
+
+                    <input type="number"
+                           id="precioLitro"
+                           name="precioLitro"
+                           min="0.01"
+                           step="0.01"
+                           placeholder="Ej. 3.74"
+                           required>
+                </div>
+
+                <div class="campo">
+                    <label for="vigenteDesde">
+                        Vigente desde
+                    </label>
+
+                    <input type="date"
+                           id="vigenteDesde"
+                           name="vigenteDesde"
+                           required>
+                </div>
+
+                <div class="campo" id="campoVigenteHasta">
+                    <label for="vigenteHasta">
+                        Vigente hasta (opcional)
+                    </label>
+
+                    <input type="date"
+                           id="vigenteHasta"
+                           name="vigenteHasta">
+                </div>
+
+            </div>
+
+            <div class="botones">
+
+                <button type="submit"
+                        class="guardar"
+                        id="btnGuardar">
+                    Registrar precio
+                </button>
+
+                <button type="button"
+                        class="cancelar"
+                        id="btnCancelar"
+                        style="display:none"
+                        onclick="cancelarEdicion()">
+                    Cancelar edición
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- HISTORIAL -->
+    <section class="panel">
+
+        <h2>Historial de precios</h2>
+
+        <p class="descripcion">
+            Consulta los precios registrados y sus periodos de vigencia.
+        </p>
+
+        <div class="tabla-contenedor">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Combustible</th>
+                        <th>Tipo de precio</th>
+                        <th>Precio</th>
+                        <th>Vigente desde</th>
+                        <th>Vigente hasta</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <tr th:each="p : ${precios}">
+
+                        <td th:text="${p.idPrecio}"></td>
+
+                        <td th:text="${p.nombreCombustible}"></td>
+
+                        <td>
+                            <span th:if="${p.tipoPrecio == 'SUBVENCIONADO'}"
+                                  class="tipo subvencionado">
+                                SUBVENCIONADO
+                            </span>
+
+                            <span th:if="${p.tipoPrecio == 'INTERNACIONAL'}"
+                                  class="tipo internacional">
+                                INTERNACIONAL
+                            </span>
+                        </td>
+
+                        <td>
+                            Bs.
+                            <strong th:text="${p.precioLitro}"></strong>
+                            <span th:text="${p.unidadMedida}"></span>
+                        </td>
+
+                        <td th:text="${p.vigenteDesde}"></td>
+
+                        <td>
+                            <span th:if="${p.vigenteHasta == null}">
+                                Sin fecha final
+                            </span>
+
+                            <span th:if="${p.vigenteHasta != null}"
+                                  th:text="${p.vigenteHasta}">
+                            </span>
+                        </td>
+
+                        <td class="acciones">
+
+                            <button type="button"
+                                    class="editar"
+                                    th:attr="
+                                      data-id=${p.idPrecio},
+                                      data-combustible=${p.idTipoCombustible},
+                                      data-tipo=${p.tipoPrecio},
+                                      data-precio=${p.precioLitro},
+                                      data-desde=${p.vigenteDesde},
+                                      data-hasta=${p.vigenteHasta}"
+                                    onclick="editarPrecio(this)">
+                                Editar
+                            </button>
+
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(precios)}">
+                        <td colspan="7"
+                            style="text-align:center;padding:30px;">
+                            No existen precios registrados.
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="informacion">
+            <strong>Información:</strong>
+            Los precios históricos se conservan para mantener el registro
+            de las vigencias anteriores. Al registrar un nuevo precio,
+            el sistema cierra la vigencia anterior correspondiente.
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+
+    const formulario = document.getElementById("formularioPrecio");
+
+    function editarPrecio(boton) {
+
+        document.getElementById("idPrecio").value =
+            boton.dataset.id;
+
+        document.getElementById("idTipoCombustible").value =
+            boton.dataset.combustible;
+
+        document.getElementById("tipoPrecio").value =
+            boton.dataset.tipo;
+
+        document.getElementById("precioLitro").value =
+            boton.dataset.precio;
+
+        document.getElementById("vigenteDesde").value =
+            boton.dataset.desde;
+
+        document.getElementById("vigenteHasta").value =
+            boton.dataset.hasta || "";
+
+        formulario.action = "/precios/actualizar";
+
+        document.getElementById("tituloFormulario").textContent =
+            "Editar precio";
+
+        document.getElementById("btnGuardar").textContent =
+            "Guardar cambios";
+
+        document.getElementById("btnCancelar").style.display =
+            "inline-block";
+
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    }
+
+    function cancelarEdicion() {
+
+        formulario.reset();
+
+        formulario.action = "/precios/registrar";
+
+        document.getElementById("idPrecio").value = "";
+
+        document.getElementById("tituloFormulario").textContent =
+            "Registrar nuevo precio";
+
+        document.getElementById("btnGuardar").textContent =
+            "Registrar precio";
+
+        document.getElementById("btnCancelar").style.display =
+            "none";
+    }
+
+</script>
+
+</body>
+</html>

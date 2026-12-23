@@ -4,263 +4,216 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Gestor de Combustible</title>
 
-    <style>
-        * {
-            box-sizing: border-box;
-        }
+    <title>Dashboard | Gestor de Combustible</title>
 
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            color: #1e293b;
-        }
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-        header {
-            background: #17365d;
-            color: white;
-            padding: 22px 35px;
-        }
-
-        header h1 {
-            margin: 0;
-            font-size: 25px;
-        }
-
-        main {
-            padding: 30px;
-        }
-
-        /* Filtro por departamento */
-        .filtros {
-            background: white;
-            padding: 20px;
-            margin-bottom: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .filtros label {
-            display: block;
-            margin-bottom: 10px;
-            font-weight: bold;
-            color: #17365d;
-        }
-
-        .filtros select {
-            padding: 10px;
-            width: 100%;
-            max-width: 350px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 15px;
-        }
-
-        .filtros button {
-            padding: 10px 20px;
-            margin-left: 8px;
-            background: #17365d;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .filtros button:hover {
-            background: #245184;
-        }
-
-        .indicadores {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 20px;
-        }
-
-        .tarjeta {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .tarjeta h3 {
-            margin: 0 0 15px;
-            color: #64748b;
-            font-size: 16px;
-        }
-
-        .valor {
-            font-size: 30px;
-            font-weight: bold;
-            color: #17365d;
-        }
-
-        /* Distribución de combustible */
-        .distribucion {
-            margin-top: 30px;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        }
-
-        .distribucion h2 {
-            margin-top: 0;
-            color: #17365d;
-        }
-
-        .fila-combustible {
-            margin-bottom: 22px;
-        }
-
-        .datos-combustible {
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .nombre-combustible {
-            font-weight: bold;
-        }
-
-        .detalle-combustible {
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        .barra-fondo {
-            height: 12px;
-            background: #e2e8f0;
-            border-radius: 10px;
-            overflow: hidden;
-        }
-
-        .barra-progreso {
-            height: 100%;
-            background: #3984c6;
-            border-radius: 10px;
-        }
-
-        .volver {
-            display: inline-block;
-            margin-top: 25px;
-            color: #17365d;
-            text-decoration: none;
-        }
-
-        @media (max-width: 600px) {
-            main {
-                padding: 18px;
-            }
-
-            .filtros button {
-                margin: 10px 0 0;
-            }
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 
 <body>
 
-    <header>
-        <h1>Gestor de Combustible</h1>
-        <p>Panel general de control</p>
-    </header>
+<div class="aplicacion">
 
-    <main>
+    <!-- NAVEGACIÓN PRINCIPAL -->
+  <!-- MENU PRINCIPAL DESDE LAYOUT -->
+<div th:replace="~{layout :: menuPrincipal}"></div>
 
-        <h2>Resumen general</h2>
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="contenido">
 
-        <!-- Filtro por departamento -->
+        <header class="barra-superior">
+
+            <div>
+                <h1>Panel de control</h1>
+
+                <div class="subtitulo">
+                    Resumen general de la distribución de combustible
+                </div>
+            </div>
+
+            <div class="usuario">
+                ● Sistema de gestión
+            </div>
+
+        </header>
+
+        <!-- FILTRO -->
+        <h2 class="seccion-titulo">Consultar información</h2>
+
         <section class="filtros">
 
             <form th:action="@{/dashboard}" method="get">
 
-                <label for="departamento">
-                    Filtrar información por departamento:
-                </label>
+                <div class="campo">
 
-                <select id="departamento" name="departamento">
-
-                    <option value=""
-                            th:selected="${departamentoSeleccionado == null or departamentoSeleccionado == ''}">
-                        Todos los departamentos
-                    </option>
-
-                    <option th:each="dep : ${departamentos}"
-                            th:value="${dep}"
-                            th:text="${dep}"
-                            th:selected="${dep == departamentoSeleccionado}">
+                    <label for="departamento">
                         Departamento
-                    </option>
+                    </label>
 
-                </select>
+                    <select id="departamento" name="departamento">
 
-                <button type="submit">Filtrar</button>
+                        <option value=""
+                                th:selected="${departamentoSeleccionado == null or departamentoSeleccionado == ''}">
+                            Todos los departamentos
+                        </option>
+
+                        <option th:each="dep : ${departamentos}"
+                                th:value="${dep}"
+                                th:text="${dep}"
+                                th:selected="${dep == departamentoSeleccionado}">
+                            Departamento
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button type="submit" class="boton">
+                    Aplicar filtro
+                </button>
+
+                <a th:href="@{/dashboard}" class="boton-limpiar">
+                    Limpiar
+                </a>
 
             </form>
 
         </section>
 
-        <!-- Indicadores generales -->
+        <!-- INDICADORES -->
+        <h2 class="seccion-titulo">Indicadores generales</h2>
+
         <section class="indicadores">
 
+            <!-- TOTAL DE CARGAS -->
             <article class="tarjeta">
-                <h3>Total de cargas registradas</h3>
+
+                <div class="tarjeta-superior">
+
+                    <h3>Total de cargas registradas</h3>
+
+                    <div class="icono-tarjeta icono-azul">
+                        ▤
+                    </div>
+
+                </div>
+
                 <div class="valor"
                      th:text="${resumen['TOTAL_CARGAS']}">
                     0
                 </div>
+
+                <div class="descripcion">
+                    Transacciones registradas
+                </div>
+
             </article>
 
+            <!-- TOTAL DE LITROS -->
             <article class="tarjeta">
-                <h3>Total de litros cargados</h3>
+
+                <div class="tarjeta-superior">
+
+                    <h3>Total de litros cargados</h3>
+
+                    <div class="icono-tarjeta icono-verde">
+                        💧
+                    </div>
+
+                </div>
+
                 <div class="valor"
                      th:text="${#numbers.formatDecimal(resumen['TOTAL_LITROS'], 1, 2)}">
                     0.00
                 </div>
+
+                <div class="descripcion">
+                    Litros de combustible distribuidos
+                </div>
+
             </article>
 
+            <!-- MONTO TOTAL -->
             <article class="tarjeta">
-                <h3>Monto total registrado</h3>
+
+                <div class="tarjeta-superior">
+
+                    <h3>Monto total registrado</h3>
+
+                    <div class="icono-tarjeta icono-amarillo">
+                        Bs
+                    </div>
+
+                </div>
+
                 <div class="valor"
                      th:text="${#numbers.formatDecimal(resumen['MONTO_TOTAL'], 1, 2)}">
                     0.00
                 </div>
+
+                <div class="descripcion">
+                    Importe acumulado de las operaciones
+                </div>
+
             </article>
 
         </section>
 
-        <!-- Distribución por tipo de combustible -->
-        <section class="distribucion">
+        <!-- DISTRIBUCIÓN DE COMBUSTIBLE -->
+        <section class="panel">
 
-            <h2>Distribución por tipo de combustible</h2>
+            <div class="panel-cabecera">
+
+                <h2>Distribución por tipo de combustible</h2>
+
+                <span class="etiqueta">
+                    Según los filtros aplicados
+                </span>
+
+            </div>
+
+            <div th:if="${#lists.isEmpty(combustibles)}"
+                 class="sin-datos">
+
+                No existen registros de combustible para mostrar.
+
+            </div>
 
             <div th:each="combustible : ${combustibles}"
                  class="fila-combustible">
 
                 <div class="datos-combustible">
 
-                    <span class="nombre-combustible"
-                          th:text="${combustible['TIPO_COMBUSTIBLE']}">
-                        Diésel
-                    </span>
+                    <div>
 
-                    <span class="detalle-combustible">
+                        <div class="nombre-combustible"
+                             th:text="${combustible['TIPO_COMBUSTIBLE']}">
+                            Diésel
+                        </div>
 
-                        <span th:text="${combustible['TOTAL_CARGAS']}">0</span>
-                        cargas ·
+                        <div class="detalle-combustible">
+
+                            <span th:text="${combustible['TOTAL_CARGAS']}">
+                                0
+                            </span>
+
+                            cargas registradas
+
+                        </div>
+
+                    </div>
+
+                    <div class="litros">
 
                         <span th:text="${#numbers.formatDecimal(combustible['TOTAL_LITROS'], 1, 2)}">
                             0.00
                         </span>
-                        litros
 
-                    </span>
+                        L
+
+                    </div>
 
                 </div>
 
@@ -276,11 +229,222 @@
 
         </section>
 
-        <a th:href="@{/}" class="volver">
-            ← Volver al inicio
-        </a>
+        <!-- GRÁFICOS -->
+        <section class="contenedor-graficos">
+
+            <!-- GRÁFICO CIRCULAR -->
+            <div class="panel-grafico">
+
+                <h2>Distribución por combustible</h2>
+
+                <p>
+                    Consumo total en litros por tipo de combustible
+                </p>
+
+                <div class="area-grafico">
+
+                    <canvas id="graficoCombustible"></canvas>
+
+                </div>
+
+            </div>
+
+            <!-- GRÁFICO DEPARTAMENTOS -->
+            <div class="panel-grafico">
+
+                <h2>Consumo por departamento</h2>
+
+                <p>
+                    Comparación de litros consumidos por departamento
+                </p>
+
+                <div class="area-grafico">
+
+                    <canvas id="graficoDepartamentos"></canvas>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- PIE DE PÁGINA -->
+        <footer class="pie">
+
+            Gestor de Combustible · Sistema de control y distribución
+
+        </footer>
 
     </main>
+
+</div>
+
+<!-- JAVASCRIPT Y GRÁFICOS -->
+<script th:inline="javascript">
+
+    // Datos obtenidos desde el controlador y Oracle
+    const combustibles = /*[[${combustibles}]]*/ [];
+    const departamentos = /*[[${consumoDepartamentos}]]*/ [];
+
+    // =====================================
+    // GRÁFICO 1: DISTRIBUCIÓN DE COMBUSTIBLE
+    // =====================================
+
+    const nombresCombustibles = combustibles.map(
+        item => item.TIPO_COMBUSTIBLE
+    );
+
+    const litrosCombustibles = combustibles.map(
+        item => Number(item.TOTAL_LITROS) || 0
+    );
+
+    const ctxCombustible = document.getElementById(
+        'graficoCombustible'
+    );
+
+    new Chart(ctxCombustible, {
+
+        type: 'doughnut',
+
+        data: {
+
+            labels: nombresCombustibles,
+
+            datasets: [{
+
+                data: litrosCombustibles,
+
+                backgroundColor: [
+                    '#168B60',
+                    '#3B82B8',
+                    '#C7A45B',
+                    '#8A9BB0',
+                    '#B86B68'
+                ],
+
+                borderWidth: 2,
+                borderColor: '#162338'
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+
+                legend: {
+
+                    position: 'bottom',
+
+                    labels: {
+                        color: '#EDF3F8',
+                        padding: 18
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+    // =====================================
+    // GRÁFICO 2: CONSUMO POR DEPARTAMENTO
+    // =====================================
+
+    const nombresDepartamentos = departamentos.map(
+        item => item.DEPARTAMENTO
+    );
+
+    const litrosDepartamentos = departamentos.map(
+        item => Number(item.TOTAL_LITROS) || 0
+    );
+
+    const ctxDepartamentos = document.getElementById(
+        'graficoDepartamentos'
+    );
+
+    new Chart(ctxDepartamentos, {
+
+        type: 'bar',
+
+        data: {
+
+            labels: nombresDepartamentos,
+
+            datasets: [{
+
+                label: 'Litros consumidos',
+
+                data: litrosDepartamentos,
+
+                backgroundColor: '#20B77C',
+
+                borderRadius: 7
+
+            }]
+
+        },
+
+        options: {
+
+            responsive: true,
+            maintainAspectRatio: false,
+
+            indexAxis: 'y',
+
+            plugins: {
+
+                legend: {
+
+                    labels: {
+                        color: '#EDF3F8'
+                    }
+
+                }
+
+            },
+
+            scales: {
+
+                x: {
+
+                    beginAtZero: true,
+
+                    ticks: {
+                        color: '#9AABC0'
+                    },
+
+                    grid: {
+                        color: 'rgba(164,184,207,.14)'
+                    }
+
+                },
+
+                y: {
+
+                    ticks: {
+                        color: '#EDF3F8'
+                    },
+
+                    grid: {
+                        display: false
+                    }
+
+                }
+
+            }
+
+        }
+
+    });
+
+</script>
 
 </body>
 </html>

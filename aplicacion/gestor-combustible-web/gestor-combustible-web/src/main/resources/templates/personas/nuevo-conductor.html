@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuevo conductor | Gestor de Combustible</title>
+
+    <style>
+        :root {
+            --fondo: #111827;
+            --panel: #222b3d;
+            --borde: #374151;
+            --texto: #f1f5f9;
+            --secundario: #94a3b8;
+            --verde: #159765;
+            --azul: #7da8ef;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            background: var(--fondo);
+            color: var(--texto);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: 30px auto;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--borde);
+            border-radius: 14px;
+            padding: 30px;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 27px;
+        }
+
+        .subtitulo {
+            color: var(--secundario);
+            margin-bottom: 30px;
+        }
+
+        .campo {
+            margin-bottom: 23px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            background: var(--fondo);
+            color: var(--texto);
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid var(--verde);
+            border-color: var(--verde);
+        }
+
+        .ayuda {
+            display: block;
+            color: var(--secundario);
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .botones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 13px 22px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .guardar {
+            background: var(--verde);
+            color: white;
+        }
+
+        .cancelar {
+            background: #374151;
+            color: white;
+        }
+
+        .error {
+            color: #fca5a5;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            .panel {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="panel">
+
+        <h1>Registrar nuevo conductor</h1>
+
+        <p class="subtitulo">
+            Introduce los datos personales del nuevo conductor.
+        </p>
+
+        <!-- FORMULARIO -->
+        <form th:action="@{/personas/guardar-conductor}"
+              th:object="${conductor}"
+              method="post">
+
+            <div class="campo">
+                <label for="ciDni">CI / DNI *</label>
+
+                <input type="text"
+                       id="ciDni"
+                       th:field="*{ciDni}"
+                       maxlength="20"
+                       placeholder="Ingrese el número de documento"
+                       required>
+
+                <span class="ayuda">
+                    El número de documento no debe estar registrado anteriormente.
+                </span>
+            </div>
+
+            <div class="campo">
+                <label for="nombreCompleto">Nombre completo *</label>
+
+                <input type="text"
+                       id="nombreCompleto"
+                       th:field="*{nombreCompleto}"
+                       maxlength="100"
+                       placeholder="Ingrese nombre y apellidos"
+                       required>
+            </div>
+
+            <div class="botones">
+
+                <a th:href="@{/personas}" class="boton cancelar">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="boton guardar">
+                    Guardar conductor
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+</html>

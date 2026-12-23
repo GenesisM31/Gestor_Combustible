@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribuciones de Combustible</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        h1 {
+            margin: 0;
+            color: white;
+        }
+
+        .subtitulo {
+            color: #94a3b8;
+            margin-top: 8px;
+        }
+
+        .boton {
+            display: inline-block;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            background: #159765;
+        }
+
+        .boton:hover {
+            opacity: 0.85;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .tarjeta {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        .tarjeta p {
+            color: #94a3b8;
+            margin: 0 0 10px;
+        }
+
+        .tarjeta h2 {
+            margin: 0;
+            font-size: 27px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #334155;
+        }
+
+        th {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        td {
+            font-size: 14px;
+        }
+
+        .estado {
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .transito {
+            background: #854d0e;
+            color: #fef08a;
+        }
+
+        .entregado {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .cancelado {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 7px;
+        }
+
+        .boton-entregar {
+            background: #159765;
+        }
+
+        .boton-cancelar {
+            background: #b91c1c;
+        }
+
+        .boton-pequeno {
+            padding: 7px 10px;
+            font-size: 12px;
+        }
+
+        .mensaje {
+            padding: 13px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .exito {
+            background: #14532d;
+            color: #bbf7d0;
+        }
+
+        .error {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .vacio {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="contenedor">
+
+    <div class="encabezado">
+        <div>
+            <h1>Distribuciones de Combustible</h1>
+            <p class="subtitulo">
+                Control de envíos desde plantas refinadoras hacia estaciones.
+            </p>
+        </div>
+
+        <a th:href="@{/distribuciones/nuevo}" class="boton">
+            + Nueva distribución
+        </a>
+    </div>
+
+    <div th:if="${exito}" class="mensaje exito" th:text="${exito}"></div>
+    <div th:if="${error}" class="mensaje error" th:text="${error}"></div>
+
+    <div class="estadisticas">
+
+        <div class="tarjeta">
+            <p>Total de distribuciones</p>
+            <h2 th:text="${total}">0</h2>
+        </div>
+
+        <div class="tarjeta">
+            <p>En tránsito</p>
+            <h2 th:text="${enTransito}">0</h2>
+        </div>
+
+        <div class="tarjeta">
+            <p>Entregadas</p>
+            <h2 th:text="${entregadas}">0</h2>
+        </div>
+
+        <div class="tarjeta">
+            <p>Canceladas</p>
+            <h2 th:text="${canceladas}">0</h2>
+        </div>
+
+    </div>
+
+    <div class="tabla-contenedor">
+
+        <h3>Historial de distribuciones</h3>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Planta</th>
+                <th>Estación</th>
+                <th>Combustible</th>
+                <th>Litros enviados</th>
+                <th>Fecha de salida</th>
+                <th>Fecha de llegada</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="d : ${distribuciones}">
+
+                <td th:text="${d.idDistribucion}"></td>
+                <td th:text="${d.idPlanta}"></td>
+                <td th:text="${d.idEstacion}"></td>
+                <td th:text="${d.idTipoCombustible}"></td>
+
+                <td th:text="${d.litrosEnviados}"></td>
+
+                <td th:text="${d.fechaSalida != null ?
+                    #temporals.format(d.fechaSalida, 'dd/MM/yyyy HH:mm') : '-'}">
+                </td>
+
+                <td th:text="${d.fechaLlegada != null ?
+                    #temporals.format(d.fechaLlegada, 'dd/MM/yyyy HH:mm') : '-'}">
+                </td>
+
+                <td>
+                    <span class="estado transito"
+                          th:if="${d.estado == 'EN_TRANSITO'}">
+                        EN TRÁNSITO
+                    </span>
+
+                    <span class="estado entregado"
+                          th:if="${d.estado == 'ENTREGADO'}">
+                        ENTREGADO
+                    </span>
+
+                    <span class="estado cancelado"
+                          th:if="${d.estado == 'CANCELADO'}">
+                        CANCELADO
+                    </span>
+                </td>
+
+                <td>
+                    <div class="acciones"
+                         th:if="${d.estado == 'EN_TRANSITO'}">
+
+                        <form th:action="@{/distribuciones/entregar/{id}(id=${d.idDistribucion})}"
+                              method="post"
+                              onsubmit="return confirm('¿Confirmas que la distribución fue entregada?');">
+
+                            <button type="submit"
+                                    class="boton boton-pequeno boton-entregar">
+                                Entregar
+                            </button>
+                        </form>
+
+                        <form th:action="@{/distribuciones/cancelar/{id}(id=${d.idDistribucion})}"
+                              method="post"
+                              onsubmit="return confirm('¿Deseas cancelar esta distribución?');">
+
+                            <button type="submit"
+                                    class="boton boton-pequeno boton-cancelar">
+                                Cancelar
+                            </button>
+                        </form>
+
+                    </div>
+
+                    <span th:if="${d.estado != 'EN_TRANSITO'}">-</span>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(distribuciones)}">
+                <td colspan="9" class="vacio">
+                    Todavía no existen distribuciones registradas.
+                </td>
+            </tr>
+
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+</body>
+</html>
