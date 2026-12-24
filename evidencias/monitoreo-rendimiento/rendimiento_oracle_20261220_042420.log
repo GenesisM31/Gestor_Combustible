@@ -1,0 +1,70 @@
+
+Session altered.
+
+==========================================
+1. EVENTOS DE ESPERA DE ORACLE
+==========================================
+
+EVENT					 WAIT_CLASS	      TOTAL_WAITS TIME_WAITED_MICRO
+---------------------------------------- -------------------- ----------- -----------------
+db file sequential read 		 User I/O		   162796	  149025902
+latch: shared pool			 Concurrency		     9026	   22870231
+resmgr:cpu quantum			 Scheduler		     1079	   21250847
+direct path write			 User I/O		    17576	   18391112
+direct path read			 User I/O		    12618	   17099260
+db file scattered read			 User I/O		    10030	   14286596
+db file parallel read			 User I/O		      876	    5016331
+Failed Logon Delay			 Other				5	    5000745
+enq: KO - fast object checkpoint	 Application		      527	    4075507
+log file sync				 Commit 		      983	    3872397
+
+10 rows selected.
+
+==========================================
+2. ESTADISTICAS GENERALES DE ACTIVIDAD
+==========================================
+
+NAME					 VALUE
+----------------------------------- ----------
+CPU used by this session		146672
+physical reads				400773
+physical writes 			 60535
+session logical reads		      28495845
+user commits				 42560
+user rollbacks				    14
+
+6 rows selected.
+
+==========================================
+3. ARCHIVOS CON MAYOR ACTIVIDAD DE I/O
+==========================================
+
+FILE_NAME							  LECTURAS_FISICAS ESCRITURAS_FISICAS TIEMPO_LECTURA TIEMPO_ESCRITURA
+----------------------------------------------------------------- ---------------- ------------------ -------------- ----------------
+/opt/oracle/oradata/FREE/FREEPDB1/sysaux01.dbf				    143712		75595	       12246		 7492
+/opt/oracle/oradata/FREE/FREEPDB1/system01.dbf				     46552		17057		5408		 1866
+/opt/oracle/oradata/FREE/FREEPDB1/undotbs01.dbf 				57		18441		   6		 2043
+/opt/oracle/oradata/FREE/FREEPDB1/users01.dbf				      9821		  182		 830		   18
+
+==========================================
+4. CONSULTAS SQL CON MAYOR TIEMPO ACUMULADO
+==========================================
+
+SQL_ID	      EXECUTIONS   SEGUNDOS CPU_SEGUNDOS BUFFER_GETS DISK_READS SQL_TEXT
+------------- ---------- ---------- ------------ ----------- ---------- -----------------------------------------------------------------
+b6usrg82hwsa3	       4     575.61	     483     7869031	 146673 call dbms_stats.gather_database_stats_job_proc (  )
+b39m8n96gxk7c	     269      78.31	   65.96      584553	   3610 call dbms_autotask_prvt.run_autotask ( :0,:1 )
+ampw9ddqufjd3	      88      73.07	   61.79      537177	   1895 begin /*KAPI:capture*/ dbms_auto_index_internal.capture_sts; end;
+avzy19hxu6gg4	      88      49.15	   46.98       19843	    313 SELECT VALUE(P) FROM TABLE(DBMS_SQLTUNE.SELECT_CURSOR_CACHE( BASI
+9bd61v53p81sk	      85      34.97	   24.34      297120	   8555 begin prvt_hdm.auto_execute( :dbid , :inst_num , :end_snap_id , :
+5rurx5xtjwcu2	   99284      27.85	   25.74	  12	      0 SELECT /*+ OPT_PARAM('_parallel_syspls_obey_force' 'false') */ KS
+3qkhfbf2kyvhk	    6275      25.67	    23.4	1159	     26 SELECT POS+1 POS, VAL, NONNULLS, NDV, SPLIT, RSIZE, ROWCNT, TOPNC
+bj1mt6pa09d3p	    1029      18.19	   14.98       83152	    542  BEGIN	  DBMS_SCHEDULER.SET_JOB_ARGUMENT_VALUE (      job_name
+f6w8rqdkx0bnv	    2304      13.58	    13.4       64765	     74 SELECT * FROM ( SELECT /*+ ordered use_nl(o c cu h) index(u i_use
+62yyzw3309d6a	  383880      12.25	   11.95	 902	     36 SELECT VALUE FROM V$SESSION_FIX_CONTROL WHERE BUGNO = :B1 AND SES
+
+10 rows selected.
+
+==========================================
+FIN DEL MONITOREO DE RENDIMIENTO
+==========================================

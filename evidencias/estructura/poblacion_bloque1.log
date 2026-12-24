@@ -1,0 +1,76 @@
+
+Session altered.
+
+
+1 row merged.
+
+
+7 rows merged.
+
+
+Commit complete.
+
+
+ID_TIPO_COMBUSTIBLE NOMBRE
+------------------- ------------------------------
+		  2 DIESEL
+		  1 GASOLINA ESPECIAL
+		 23 GASOLINA PREMIUM
+		  3 GNV
+
+
+ID_CATEGORIA NOMBRE_CATEGORIA
+------------ --------------------------------------------------
+CONSUMO_ESPERADO_LITROS
+-----------------------
+	  21 AUTOMOVIL MEDIANO
+		     90
+
+	  22 MINIBUS
+		    220
+
+	  23 CAMION LIVIANO
+		    300
+
+
+ID_CATEGORIA NOMBRE_CATEGORIA
+------------ --------------------------------------------------
+CONSUMO_ESPERADO_LITROS
+-----------------------
+	  24 AUTOMOVIL PEQUENO
+		     60
+
+	  25 MOTOCICLETA
+		     15
+
+	  26 CAMIONETA SUV
+		    130
+
+
+ID_CATEGORIA NOMBRE_CATEGORIA
+------------ --------------------------------------------------
+CONSUMO_ESPERADO_LITROS
+-----------------------
+	  27 CAMION PESADO
+		    600
+
+	   1 AUTOMOVIL
+		     60
+
+	   2 CAMIONETA
+		    150
+
+
+ID_CATEGORIA NOMBRE_CATEGORIA
+------------ --------------------------------------------------
+CONSUMO_ESPERADO_LITROS
+-----------------------
+	   3 CAMION
+		    500
+
+	   4 MOTO
+		     20
+
+
+11 rows selected.
+

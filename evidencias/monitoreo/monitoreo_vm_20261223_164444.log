@@ -1,0 +1,49 @@
+========================================
+REPORTE DE MONITOREO DE LA VM
+Proyecto: Gestor_Combustible
+Fecha: Wed Dec 23 16:44:44 -04 2026
+========================================
+
+===== CARGA DEL SISTEMA =====
+ 16:44:44 up 7 days,  5:20,  4 users,  load average: 0.21, 0.16, 0.10
+
+===== CPU =====
+CPU(s):                                  2
+On-line CPU(s) list:                     0,1
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+Thread(s) per core:                      2
+NUMA node0 CPU(s):                       0,1
+
+===== MEMORIA RAM Y SWAP =====
+               total        used        free      shared  buff/cache   available
+Mem:           3.8Gi       1.8Gi       1.3Gi       500Mi       1.4Gi       2.0Gi
+Swap:          2.0Gi       1.9Gi       151Mi
+
+===== ESPACIO EN DISCO =====
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        48G   41G  6.8G  86% /
+tmpfs           2.0G     0  2.0G   0% /dev/shm
+tmpfs           782M  1.4M  781M   1% /run
+tmpfs           5.0M     0  5.0M   0% /run/lock
+efivarfs        256K   32K  220K  13% /sys/firmware/efi/efivars
+/dev/sda16      881M   79M  741M  10% /boot
+/dev/sda15      105M  6.2M   99M   6% /boot/efi
+tmpfs           391M   12K  391M   1% /run/user/1003
+tmpfs           391M   12K  391M   1% /run/user/1001
+
+===== USO DE DOCKER =====
+CONTAINER ID   NAME          CPU %     MEM USAGE / LIMIT     MEM %     NET I/O         BLOCK I/O         PIDS
+2ffd492412ad   oracle-free   11.45%    1.244GiB / 3.817GiB   32.58%    30.8MB / 43MB   39.6GB / 43.4GB   197
+
+===== ESTADO DE ORACLE =====
+CONTAINER ID   IMAGE                                                COMMAND                  CREATED       STATUS                PORTS                      NAMES
+2ffd492412ad   container-registry.oracle.com/database/free:latest   "/bin/bash -c $SCRIP…"   5 weeks ago   Up 7 days (healthy)   127.0.0.1:1521->1521/tcp   oracle-free
+
+===== ESTADISTICAS DEL SISTEMA =====
+procs -----------memory---------- ---swap-- -----io---- -system-- -------cpu-------
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 2  0 1941292 1396676   8632 1502620   20   21    87   296 1302    7  3  1 96  0  0  0
+ 1  0 1941292 1396700   8632 1502712    0    0     0     0 1369 1481  2  1 97  0  0  0
+ 0  0 1941292 1396700   8632 1502712    0    0     0    32 1458 1634  1  2 96  1  1  0
+
+===== FIN DEL REPORTE =====
